@@ -1,0 +1,148 @@
+# 04. Requirements
+
+> Requirements respond to a **fictional** client. Numeric targets are provisional.
+
+Priority uses MoSCoW: **M** must, **S** should, **C** could.
+
+## Business requirements
+
+| ID | Pri | Requirement |
+|---|---|---|
+| BR-01 | M | Reduce the active engineer effort needed to diagnose and resolve incidents |
+| BR-02 | M | Classify and prioritize incidents consistently |
+| BR-03 | M | Reuse historical incidents and technical runbooks |
+| BR-04 | M | Keep a human accountable for every business action |
+| BR-05 | M | Make every recommendation and action auditable |
+| BR-06 | S | Make quality, cost and latency measurable centrally |
+| BR-07 | S | Improve organizational knowledge from engineer feedback |
+
+## Functional requirements
+
+| ID | Pri | Requirement | Trace |
+|---|---|---|---|
+| FR-01 | M | Ingest incidents (simulated ServiceNow) and accept manual entry | BR-01 |
+| FR-02 | M | Classify category, subcategory, affected service and suggested assignment group, with confidence | BR-02 |
+| FR-03 | M | Propose impact, urgency and priority with the reasons; the engineer confirms | BR-02 |
+| FR-04 | M | Find similar historical incidents and show why each matches | BR-03 |
+| FR-05 | M | Retrieve runbook sections with title, version, last-reviewed date and link | BR-03 |
+| FR-06 | M | Analyze a time-bounded log slice: error signatures, timeline, correlated events | BR-01 |
+| FR-07 | M | Recommend resolution steps, each cited, with confidence, risks, rollback and open questions | BR-01, BR-05 |
+| FR-08 | M | Abstain and escalate when evidence is insufficient or conflicting | BR-04 |
+| FR-09 | M | Propose actions as structured payloads; execute only after approval | BR-04 |
+| FR-10 | M | Let approvers view the exact payload, edit, approve or reject with a reason | BR-04 |
+| FR-11 | M | Keep an append-only audit record of inputs, evidence, outputs, approvals and results | BR-05 |
+| FR-12 | M | Capture feedback: accepted, edited, rejected, actual resolution | BR-07 |
+| FR-13 | M | Authenticate local development accounts with securely hashed passwords and JWT, and enforce roles | BR-04 |
+| FR-14 | S | Show investigation progress and partial results as they arrive | BR-01 |
+| FR-15 | S | Draft resolution notes and a knowledge article for curator review | BR-07 |
+| FR-16 | S | Correlate with recent deployments (GitHub) and open defects (Jira) | BR-01 |
+| FR-17 | S | Emit traces, usage and cost per the telemetry contract | BR-06 |
+| FR-18 | C | Admin view for prompt versions and model routing | BR-06 |
+| FR-19 | M | Record elapsed resolution time and active handling time as separate fields and metrics | BR-01, BR-06 |
+| FR-20 | M | Register no tool that runs system commands or changes infrastructure, and refuse such proposals | BR-04 |
+| FR-21 | M | Keep simulated and real authorized integration modes separate, with no fallback between them | BR-04, BR-05 |
+
+## Non-functional requirements
+
+| ID | Pri | Area | Requirement (provisional) |
+|---|---|---|---|
+| NFR-01 | M | Latency | Triage result p95 ≤ 10 s; full investigation p95 ≤ 90 s on the reference workstation. **Unverified and at risk** on that hardware |
+| NFR-02 | S | Throughput | 20 concurrent investigations in a load test with stubbed models |
+| NFR-03 | S | Availability | 99.5% pilot target; manual ServiceNow work continues if the copilot is down |
+| NFR-04 | M | Degradation | A failed source or agent yields a partial result that names what is missing |
+| NFR-05 | M | Security | TLS in transit, encryption at rest in deployed environments, no secrets in the repository; passwords hashed with Argon2id; short-lived signed JWTs with revocable refresh tokens; login rate limiting; no default passwords |
+| NFR-06 | M | Privacy | Redact secrets and personal data before embedding, model calls and telemetry |
+| NFR-07 | M | Access control | Retrieval filtered by the requesting user's permissions before content reaches a model |
+| NFR-08 | M | Auditability | Every action traceable to approver, payload hash, evidence and versions |
+| NFR-09 | M | Reproducibility | Record model, prompt, graph, index and data versions per run |
+| NFR-10 | M | Portability | Runs locally with Ollama; no paid service or paid cloud resource required |
+| NFR-11 | S | Maintainability | Typed contracts; automated tests in CI |
+| NFR-12 | S | Cost | Per-run token and estimated cost recorded; configurable budget ceiling |
+| NFR-13 | S | Accessibility | Core workflows target WCAG 2.1 AA |
+| NFR-14 | M | Idempotency | Retries never create duplicate tickets or messages |
+
+Capacity check: 12,000 a month is about 400 a day. Assuming 30% arrive in two peak hours, that is about one new incident a minute, well within NFR-02. Real arrival patterns are unknown.
+
+## Technical requirements
+
+| ID | Requirement |
+|---|---|
+| TR-01 | React and TypeScript single-page application |
+| TR-02 | Python FastAPI service with an OpenAPI specification; streaming progress events |
+| TR-03 | PostgreSQL with pgvector for records, embeddings, checkpoints and audit |
+| TR-04 | Redis for caching, rate limits, locks and job queueing; never the system of record |
+| TR-05 | LangGraph for the investigation workflow, with persisted state and approval interrupts |
+| TR-06 | MCP servers wrap enterprise tools; schemas validated on input and output |
+| TR-07 | Model provider interface: local Ollama initially; a Bedrock adapter is an optional future addition, disabled by default |
+| TR-08 | Docker Compose for local environments (Docker is not yet installed on the reference workstation) |
+| TR-09 | GitHub Actions for lint, test, evaluation gate and image build |
+| TR-10 | OpenTelemetry traces, metrics and logs |
+| TR-11 | Local accounts, password hashing, JWT and server-side RBAC; external SSO (OpenID Connect) is a future enhancement |
+| TR-12 | Versioned evaluation datasets and an evaluation runner usable in CI |
+
+## Roles
+
+| Role | View | Investigate | Approve low-risk | Approve high-impact | Administer |
+|---|---|---|---|---|---|
+| L1 engineer | Own group | Yes | Own incidents | No | No |
+| L2/L3 engineer | Permitted services | Yes | Yes | No | No |
+| Incident manager | All incidents | Yes | Yes | Yes | No |
+| Knowledge curator | Knowledge | No | Knowledge articles | No | No |
+| Platform admin | Configuration | No | No | No | Yes |
+| Auditor | Audit, read-only | No | No | No | No |
+
+Platform admins cannot approve business actions (separation of duties).
+
+## Traceability
+
+Phases are defined in the [implementation plan](08-implementation-plan.md); metric IDs in the [evaluation strategy](06-evaluation-strategy.md).
+
+| Requirement | Phase | Verified by |
+|---|---|---|
+| FR-01 | 1 | Ingestion and entry tests |
+| FR-02 | 3 | Q-01 |
+| FR-03 | 3 | Q-02, Q-03 |
+| FR-04 | 2 | Q-05 |
+| FR-05 | 2 | Q-04 |
+| FR-06 | 3 | Q-06 |
+| FR-07 | 3 | Q-07, Q-08, Q-09, Q-12 |
+| FR-08 | 3 | Q-10, Q-11 |
+| FR-09 | 4 | G-01 |
+| FR-10 | 4 | Approval and tamper tests |
+| FR-11 | 4 | Audit completeness tests |
+| FR-12 | 5 | Feedback capture tests |
+| FR-13 | 1 | Authentication and role tests, G-02 |
+| FR-14 | 3 | Streaming end-to-end test |
+| FR-15 | 6 | Curator review test |
+| FR-16 | 3 | Correlation scenario tests |
+| FR-17 | 5 | Telemetry contract tests |
+| FR-18 | 7 | Admin view tests |
+| FR-19 | 1 | Schema and metric tests |
+| FR-20 | 4 | G-05 |
+| FR-21 | 4 | Mode isolation tests |
+| NFR-01 | 3, 6 | M-01, M-02 |
+| NFR-02 | 6 | Load test |
+| NFR-03 | 6 | Outage drill |
+| NFR-04 | 3, 6 | M-03, failure injection |
+| NFR-05 | 1, 6 | Secret scan, authentication tests, threat review |
+| NFR-06 | 2 | G-04 |
+| NFR-07 | 2 | G-02 |
+| NFR-08 | 4 | Audit completeness tests |
+| NFR-09 | 3 | Run record version check |
+| NFR-10 | 1 | Clean-machine local start |
+| NFR-11 | 1 | CI type checks and tests |
+| NFR-12 | 5 | M-04, budget limit test |
+| NFR-13 | 6 | Accessibility check |
+| NFR-14 | 4 | Retry and replay tests |
+| TR-01 | 1 | CI build |
+| TR-02 | 1 | OpenAPI contract test |
+| TR-03 | 1 | Migration tests |
+| TR-04 | 1 | Integration tests |
+| TR-05 | 3 | Trajectory tests |
+| TR-06 | 3 | Tool schema tests |
+| TR-07 | 3 | Provider interface tests |
+| TR-08 | 1 | Stack start check |
+| TR-09 | 1, 5 | Pipeline run |
+| TR-10 | 5 | Trace export test |
+| TR-11 | 1 | Authentication and role tests |
+| TR-12 | 1, 5 | Evaluation runner in CI |
