@@ -1,0 +1,20 @@
+{
+  "generator_version": "1.0.0",
+  "seed": 20261224,
+  "as_of": "2026-12-01T12:00:00+00:00",
+  "history_days": 180,
+  "rows": {
+    "categories": 6,
+    "employees": 10000,
+    "engineers": 80,
+    "incident_events": 14635,
+    "incidents": 3000,
+    "offices": 15,
+    "scenario_families": 60,
+    "service_dependencies": 37,
+    "services": 30,
+    "sla_policies": 4,
+    "teams": 8
+  },
+  "checksum_sha256": "0db8072c102154ea940e0045e7c3f925f5040deb7df5772752501400d18a4652"
+}

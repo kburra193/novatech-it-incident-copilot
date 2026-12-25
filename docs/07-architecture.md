@@ -1,6 +1,20 @@
 # 07. Architecture
 
-> Proposed design for a **fictional** client. Nothing here is implemented. Current-state and future-state business flows are in [02](02-business-problem.md).
+> Proposed design for a **fictional** client. The diagrams show the **target** system; see [implemented so far](#implemented-so-far) for what exists. Current-state and future-state business flows are in [02](02-business-problem.md).
+
+## Implemented so far
+
+Phase 1 only. No agents, retrieval, MCP, models, write paths or authentication exist yet.
+
+```mermaid
+flowchart LR
+    B["Browser: React app on 5174"] -- "read-only /api proxy" --> API["FastAPI on 8001"]
+    API --> ORM["SQLAlchemy"]
+    ORM --> DB[("SQLite fallback; PostgreSQL is the target")]
+    GEN["Seeded generator"] --> DB
+    ALEM["Alembic migrations"] --> DB
+    API --> LOG["JSON logs with request and correlation IDs"]
+```
 
 ## Current-state systems
 
@@ -136,6 +150,8 @@ Priority comes from **impact** and **urgency**. This document uses "priority" (P
 | P2 | 30 min | 8 h |
 | P3 | 4 business hours | 3 business days |
 | P4 | 1 business day | 5 business days |
+
+Implemented SLA clock: P1 and P2 run 24x7. P3 and P4 count business time, Monday to Friday 09:00 to 17:00 UTC with no holidays, so a business day is 8 hours. Completing exactly at the due time counts as met. Compliance is met / (met + breached); running clocks are excluded.
 
 Rules:
 1. Deterministic triggers (security indicator, tier-1 service outage) set a **priority floor**.

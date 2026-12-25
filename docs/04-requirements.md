@@ -99,7 +99,7 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 
 | Requirement | Phase | Verified by |
 |---|---|---|
-| FR-01 | 1 | Ingestion and entry tests |
+| FR-01 | 1, 2 | Ingestion tests (done); manual entry tests (Phase 2) |
 | FR-02 | 3 | Q-01 |
 | FR-03 | 3 | Q-02, Q-03 |
 | FR-04 | 2 | Q-05 |
@@ -111,7 +111,7 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | FR-10 | 4 | Approval and tamper tests |
 | FR-11 | 4 | Audit completeness tests |
 | FR-12 | 5 | Feedback capture tests |
-| FR-13 | 1 | Authentication and role tests, G-02 |
+| FR-13 | 2 | Authentication and role tests, G-02 |
 | FR-14 | 3 | Streaming end-to-end test |
 | FR-15 | 6 | Curator review test |
 | FR-16 | 3 | Correlation scenario tests |
@@ -124,25 +124,25 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | NFR-02 | 6 | Load test |
 | NFR-03 | 6 | Outage drill |
 | NFR-04 | 3, 6 | M-03, failure injection |
-| NFR-05 | 1, 6 | Secret scan, authentication tests, threat review |
+| NFR-05 | 2, 6 | Secret scan, authentication tests, threat review |
 | NFR-06 | 2 | G-04 |
 | NFR-07 | 2 | G-02 |
 | NFR-08 | 4 | Audit completeness tests |
 | NFR-09 | 3 | Run record version check |
 | NFR-10 | 1 | Clean-machine local start |
-| NFR-11 | 1 | CI type checks and tests |
+| NFR-11 | 1, 2 | Type checks and tests (done locally); CI (Phase 2) |
 | NFR-12 | 5 | M-04, budget limit test |
 | NFR-13 | 6 | Accessibility check |
 | NFR-14 | 4 | Retry and replay tests |
-| TR-01 | 1 | CI build |
-| TR-02 | 1 | OpenAPI contract test |
-| TR-03 | 1 | Migration tests |
-| TR-04 | 1 | Integration tests |
+| TR-01 | 1 | Production build |
+| TR-02 | 1, 3 | API tests (Phase 1); streaming progress (Phase 3) |
+| TR-03 | 1, 2 | Migration tests on SQLite; PostgreSQL and pgvector untested |
+| TR-04 | 3 | Integration tests |
 | TR-05 | 3 | Trajectory tests |
 | TR-06 | 3 | Tool schema tests |
 | TR-07 | 3 | Provider interface tests |
-| TR-08 | 1 | Stack start check |
-| TR-09 | 1, 5 | Pipeline run |
+| TR-08 | 6 | Stack start check |
+| TR-09 | 2, 5 | Pipeline run |
 | TR-10 | 5 | Trace export test |
-| TR-11 | 1 | Authentication and role tests |
-| TR-12 | 1, 5 | Evaluation runner in CI |
+| TR-11 | 2 | Authentication and role tests |
+| TR-12 | 2, 5 | Evaluation runner in CI |

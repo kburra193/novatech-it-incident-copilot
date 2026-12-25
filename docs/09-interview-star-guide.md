@@ -2,7 +2,7 @@
 
 > Always say early: **"This is a portfolio project with a fictional client and synthetic data."**
 
-STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Only Phase 0 is complete, so describe design as design. Move items to past tense as they are built.
+STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 and 1 are complete: a design, and an operations platform on synthetic data with no AI yet. Describe the rest as design.
 
 ## Core story (current, Phase 0)
 
@@ -12,7 +12,7 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Only Phase 0 is complete
 
 **Action.** "I wrote discovery questions with explicit assumptions, traced requirements to evaluation metrics, designed a deterministic LangGraph workflow with specialized agents, kept write credentials outside the model, defined a synthetic data and evaluation plan, and specified a telemetry contract for a future AgentOps platform."
 
-**Result.** "A reviewable design with release gates and a phased roadmap. No system has been built or measured yet."
+**Result.** "A reviewable design with release gates and a phased roadmap, plus a working operations console over 3,000 synthetic incidents with tested SLA calculations. No AI capability has been built or measured yet."
 
 ## Result template (fill in only with measured values)
 

@@ -1,0 +1,3 @@
+# Needed only when DATABASE_URL points at PostgreSQL. Not installed or tested yet.
+-r requirements.txt
+psycopg[binary]>=3.2

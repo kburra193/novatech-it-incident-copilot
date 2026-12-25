@@ -29,6 +29,18 @@ flowchart LR
 
 Service-to-service authentication; the collector endpoint is configuration.
 
+## Implemented in Phase 1
+
+Only the groundwork exists. There is no OpenTelemetry export, trace, run record, outbox or platform connection.
+
+| Item | Behaviour |
+|---|---|
+| `X-Request-ID` | Accepted if safe (8 to 128 characters), otherwise generated; returned on every response and in error bodies |
+| `X-Correlation-ID` | Same rules; defaults to the request ID. The web app sends one per browser tab |
+| JSON logs | `service.name`, `service.version`, `deployment.environment.name`, `novatech.contract.version`, request fields and duration |
+| Log-only attributes | `novatech.request.id`, `novatech.correlation.id`: additive, and not yet part of the trace schema |
+| Privacy | Query strings and bodies are not logged |
+
 ## Trace model
 
 ```mermaid

@@ -17,14 +17,16 @@ flowchart LR
 | Phase | Deliverables | Exit criteria | Requirements |
 |---|---|---|---|
 | 0 Design | These documents | Reviewer approval | All, defined |
-| 1 Foundation and data | Repository layout, Docker Compose, CI, local accounts with JWT and RBAC, database schema, generator for 3,000 synthetic incidents, first 50 evaluation cases, evaluation runner skeleton, trace IDs | One command starts the stack; data regenerates from a seed; role tests pass | FR-01, FR-13, FR-19, TR-01 to TR-04, TR-08, TR-09, TR-11 |
-| 2 Retrieval | Redaction, ingestion, hybrid search for tickets and runbooks with permission filtering | Q-04, Q-05 measured; G-02, G-04 pass | FR-04, FR-05, NFR-06, NFR-07 |
+| 1 Operations platform and data (**built**) | Database schema and migrations, generator for 3,000 synthetic incidents, read-only API, six screens, request and correlation IDs, start script | App starts with one script; data regenerates from a seed; tests and browser checks pass | FR-01, FR-19, TR-01 to TR-03 |
+| 2 Access and retrieval | Local accounts, JWT and RBAC, CI, first 50 evaluation cases, redaction, ingestion, hybrid search for tickets and runbooks with permission filtering | Role tests pass; Q-04, Q-05 measured; G-02, G-04 pass | FR-04, FR-05, FR-13, NFR-06, NFR-07, TR-09, TR-11, TR-12 |
 | 3 Agent workflow | LangGraph graph, triage, log analyst, resolution, verifier, read-only MCP servers, streaming UI, baselines | Q-01 to Q-12 measured against baselines | FR-02, FR-03, FR-06 to FR-08, FR-14, FR-16 |
 | 4 Approvals and actions | Policy service, approval UI, executor, simulated writes, audit log | G-01, G-03, G-05 pass; tamper and replay tests pass | FR-09 to FR-11, FR-20, FR-21, NFR-08, NFR-14 |
 | 5 Evaluation and observability | Expand toward 250 evaluation cases, CI quality gate, OpenTelemetry, telemetry outbox, feedback capture | All metrics reported; regression gate active | FR-12, FR-17, TR-10, TR-12 |
 | 6 Hardening and demo | Load and failure tests, threat model review, FR-15, demo script, updated STAR results | Release gates pass on held-out set | NFR-01 to NFR-04 |
 | 7 AgentOps integration | Export to the separate platform, prompt registry client, contract tests | Traces visible in the platform; copilot works with platform offline | BR-06, FR-18 |
 | 8 Real integrations | Real authorized adapters (vendor sandbox first), optional Bedrock | Authorization obtained; onboarding checklist complete; paid resources separately approved | Conditional |
+
+**Phase 1 scope change (approved review instruction).** Phase 1 delivered an operations platform. Login and roles, manual incident entry, CI and the evaluation cases moved to Phase 2; Redis to Phase 3 and Docker to Phase 6. Until login exists the API is read-only and local.
 
 Full requirement mapping is in [traceability](04-requirements.md#traceability). Authentication, redaction, evaluation and tracing start early on purpose: they are expensive to add later.
 
@@ -45,7 +47,7 @@ One P2 application error: ingest → triage → find a similar ticket and runboo
 | R-07 | Library and protocol changes (LangGraph, MCP, OpenTelemetry GenAI conventions) | Medium | Medium | Pin versions; isolate behind interfaces |
 | R-08 | Engineers over-trust or ignore recommendations | Medium | High | Evidence-first UI; feedback review |
 | R-09 | Poor real ticket quality limits retrieval value | High | Medium | Data quality assessment before any pilot |
-| R-10 | Docker and WSL absent, so PostgreSQL, pgvector and Redis have no agreed way to run locally | High | High | Decide before Phase 1 |
+| R-10 | PostgreSQL, Redis and Docker are not installed, so the target data layer is untested | High | High | Phase 1 uses a SQLite fallback; approve a PostgreSQL install before Phase 2 |
 
 ## Phase 0 review decisions
 
@@ -81,8 +83,23 @@ Reviewed 2026-12-24. Nothing was installed.
 | PostgreSQL, Redis clients | Not found on PATH |
 | Ollama | 0.40.25, running; `qwen2.5:1.5b` (986 MB), `all-minilm` (45 MB) |
 
-## Open decisions before Phase 1
+## PostgreSQL feasibility on this workstation
 
-1. **How to run PostgreSQL, pgvector and Redis.** Options: install Docker Desktop with WSL 2 (matches TR-08, but heavy for 7.7 GB); install services natively (pgvector must be built or obtained for Windows, and Redis has no official native Windows build); or use a second machine. Each needs installation, so none has been done.
-2. **Python version.** Recommend 3.12 for this project pending a dependency compatibility check on 3.14.
-3. **Memory headroom.** Whether closing other applications is acceptable during model runs, or more RAM is possible.
+Assessed in Phase 1 without installing anything.
+
+| Point | Finding |
+|---|---|
+| Availability | `winget` lists PostgreSQL 12 to 18 |
+| Fit for Phase 1 data | Feasible: the SQLite database is under 5 MB |
+| Resources | Not measured. Free RAM was under 1 GB with editor and browser open, so memory is the main concern |
+| Privileges | A standard installer needs administrator approval and adds a Windows service |
+| pgvector | The harder part on Windows: its documented route is building with Visual Studio C++ tools (verify before Phase 2) |
+| Portability so far | Migration DDL renders for PostgreSQL offline; **no test has run against a PostgreSQL server** |
+
+Once approved: install, add `backend/requirements-postgres.txt`, set `DATABASE_URL`, run migrations and seed, and point the tests at a PostgreSQL database (they currently create SQLite files).
+
+## Open decisions before Phase 2
+
+1. **Approve a PostgreSQL installation**, and how to obtain pgvector.
+2. **Confirm that login and roles lead Phase 2**, since permission-filtered retrieval depends on them.
+3. **Memory headroom** for running PostgreSQL and a model together.
