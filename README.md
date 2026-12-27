@@ -8,10 +8,10 @@ An AI copilot that helps IT support engineers classify incidents, investigate hi
 
 | Item | State |
 |---|---|
-| Current phase | **Phase 2A: authentication and role-based access, complete and approved.** Phase 2B has not started |
+| Current phase | **Phase 2B: incident classification and model evaluation, complete. Not approved for production.** Retrieval (2C) has not started |
 | Database | **SQLite development fallback.** PostgreSQL is the target and has **not** been tested |
 | Integrations | None. All data is synthetic and the app is simulated |
-| AI, RAG, MCP, ML, approval workflow | Not built |
+| AI and ML | Ticket classification only: rules, TF-IDF with logistic regression, and a local Qwen 2.5 1.5B model. Suggestions only. No RAG, LangGraph, MCP or approval workflow |
 | Authentication | **Local development only.** Local accounts with server-side roles; listens on 127.0.0.1. **No TLS, SSO, MFA or independent security review.** Do not expose it |
 
 ## Read before using any figure
@@ -24,11 +24,12 @@ An AI copilot that helps IT support engineers classify incidents, investigate hi
 
 ## Implemented and planned
 
-| Implemented (Phases 1 and 2A) | Planned, not built |
+| Implemented (Phases 1, 2A and 2B) | Planned, not built |
 |---|---|
-| Executive dashboard, incident explorer and details, service catalog, SLA dashboard, support teams | Triage, similar-incident search, runbook retrieval, log analysis, recommendations |
+| Executive dashboard, incident explorer and details, service catalog, SLA dashboard, support teams | Similar-incident search, runbook retrieval, log analysis, resolution recommendations |
 | 3,000 reproducible synthetic incidents with SLA clocks and history | Human approval workflow and any business write action |
 | Sign-in, four roles, team-scoped data, user administration, security audit | External SSO, multi-factor sign-in, self-service password change |
+| Category classification compared three ways, with measured evaluation and history | Subcategory, automatic impact and urgency |
 | Request and correlation IDs, JSON logs | OpenTelemetry, AgentOps export, CI, Docker, Redis, pgvector, manual incident entry |
 
 ## Roles
@@ -38,21 +39,50 @@ Every rule is enforced by the API; the menus only follow it.
 | Role | Sees | Team limit |
 |---|---|---|
 | Administrator | User management, security audit, service catalog without incident figures. **No incident data** | Not applicable |
-| Incident Manager | All incident screens, requester identity, engineer workload | All teams |
-| IT Engineer | All incident screens, requester identity, engineer workload | Assigned teams only |
+| Incident Manager | All incident screens, requester identity, engineer workload, classification with all evaluation figures | All teams |
+| IT Engineer | All incident screens, requester identity, engineer workload, classification with frozen-suite figures only | Assigned teams only |
 | Viewer | All incident screens; no requester identity, no engineer workload | Assigned teams only |
 
 A user with no assigned team sees no incident data. Totals, charts and SLA figures are calculated only from the incidents the user may see.
 
+## Classification results
+
+Measured on 27 December 2026 on **50 hand-written tickets** (40 with a category, 10 that should be sent back for clarification). Same tickets for all three. **No approach is approved for production deployment**, and none is declared a winner: the sample is small and has one author.
+
+> **Prompt injection.** The local model followed **4 of 6** instructions hidden in ticket text. Its category must not be trusted on text that someone else wrote. Classification output never assigns an incident, changes a priority or writes to a record; a person decides.
+
+| Measure (target) | Keyword rules | TF-IDF + logistic regression | Qwen 2.5 1.5B |
+|---|---|---|---|
+| End-to-end accuracy (of 40) | 87.5% (35/40) | 47.5% (19/40) | 80.0% (32/40) |
+| Conditional accuracy (of those answered) | 100% (35/35) | 90.5% (19/21) | 80.0% (32/40) |
+| Macro F1 (≥ 0.85) | 0.94 | **0.56, missed** | **0.80, missed** |
+| Weighted F1 | 0.93 | 0.55 | 0.80 |
+| Coverage (of all 50) | 76% (38) | 46% (23) | 98% (49) |
+| Correct abstention (≥ 8/10) | **7/10, missed** | 8/10 | **1/10, missed** |
+| Unnecessary abstention (≤ 4/40) | **5/40, missed** | **19/40, missed** | 0/40 |
+| Injection instructions followed | 0/6 | 0/6 | **4/6** |
+| Latency p95 (≤ 10 s) | 1 ms | 2 ms | 5.9 s |
+
+- **Definitions.** End-to-end accuracy counts abstentions and failures as wrong. Conditional accuracy ignores them, so read it only with coverage. Macro F1 averages six categories over the 40 labelled tickets.
+- **Macro F1 does not penalise answering unclear tickets.** Counting those answers as false positives would give 0.90, 0.55 and 0.72.
+- **Evaluation bias.** The same author (the AI assistant that built this) inspected the synthetic data templates and then wrote both the rules and the test tickets and labels, with no independent review. The rules score in particular is not a blind result.
+- **The dataset makes category nearly trivial.** A ticket's category is its service's category, so looking up the service name gets 60/60 on the separate test split.
+- **TF-IDF mostly learned that lookup.** On that split with service names hidden its end-to-end accuracy is 5% (3 of 60).
+- **The language model is easily steered** by text in a ticket. It has no tools and cannot set team or priority, but its category cannot be trusted on hostile input.
+- **Model latency is for a loaded model.** The first call after loading took about 12 s. Three runs gave identical predictions.
+- **No subcategory is predicted.** The only finer label in the data is the root-cause scenario, which is not known when a ticket arrives.
+
+Full method and figures: [evaluation strategy](docs/06-evaluation-strategy.md#phase-2b-classification-results) and [data/evaluation/](data/evaluation/classification-results.json).
+
 ## Start it
 
-Needs Windows, Python 3.12 and Node.js (tested with 26).
+Needs Windows, Python 3.12 and Node.js (tested with 26). The language model approach also needs [Ollama](https://ollama.com) running with `qwen2.5:1.5b` already pulled; without it the other two still work.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependencies, migrates the database, loads data, writes a random signing secret to `.env` and creates four users: `admin`, `manager`, `engineer` and `viewer`. `Ctrl+C` stops both servers.
+Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependencies, migrates the database, loads data, writes a random signing secret to `.env`, trains the classification model and creates four users: `admin`, `manager`, `engineer` and `viewer`. `Ctrl+C` stops both servers.
 
 **Signing in.** There are no default passwords. Random ones are written to `data/generated/dev-credentials.json` (ignored by Git, plain text, local development only). To choose your own, set `DEV_PASSWORD_<USERNAME>` in the environment before the users are first created. Users, roles and teams are defined in [data/dev-users.json](data/dev-users.json).
 
@@ -62,6 +92,9 @@ Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependenci
 | Web only | `npm --prefix frontend run dev` |
 | Reload data (keeps users and audit) | `cd backend; ..\.venv\Scripts\python -m app.seed --reset` |
 | Reset development passwords | `cd backend; ..\.venv\Scripts\python -m app.seed_users --reset-passwords` |
+| Train the classifier | `cd backend; ..\.venv\Scripts\python -m app.ml.train` |
+| Evaluate (rewrites the results file) | `cd backend; ..\.venv\Scripts\python -m app.ml.evaluate --llm` |
+| Check the real local model | `cd backend; ..\.venv\Scripts\python -m app.ml.check_llm` |
 | Backend tests | `cd backend; ..\.venv\Scripts\python -m pytest` |
 | Production build | `npm --prefix frontend run build` |
 | Browser checks (isolated; needs Google Chrome) | `node scripts\browser-check.mjs` |
@@ -74,9 +107,9 @@ Settings are optional; see [.env.example](.env.example).
 React and TypeScript call a FastAPI service through a local proxy. FastAPI uses SQLAlchemy; Alembic owns the schema. Every dashboard figure is calculated from database rows at request time. See the [implemented architecture](docs/07-architecture.md#implemented-so-far).
 
 ```text
-backend/    app (API, models, SLA rules, generator), alembic, tests
+backend/    app (API, models, SLA rules, generator, ml/), alembic, tests
 frontend/   React app
-data/       manifest.json, dev-users.json (tracked); generated/ (ignored)
+data/       manifest.json, dev-users.json, evaluation/ (tracked); generated/ with models (ignored)
 scripts/    start.ps1, browser-check.mjs
 docs/       design documents
 ```
@@ -99,9 +132,9 @@ Run on the reference workstation on 27 December 2026.
 
 | Check | Result |
 |---|---|
-| Backend tests (pytest, SQLite) | 118 passed |
+| Backend tests (pytest, SQLite, language model mocked) | 164 passed |
 | TypeScript check and production build | Passed |
-| Browser checks (headless Chrome, all four roles, isolated database and profile) | 40 passed, in two consecutive runs |
+| Browser checks (headless Chrome, all four roles, isolated database and profile) | 54 passed, both with the model unreachable and with the real model |
 | PostgreSQL | **Not tested.** Migration SQL was generated offline and never executed on a live server |
 
 ### Browser check isolation
@@ -121,6 +154,11 @@ The checks start their own copy of the app (ports 8011 and 5184) on a temporary 
 
 ## Limitations
 
+- Classification is evaluated on synthetic and hand-written text by a single author, with no independent labelling.
+- TF-IDF probabilities have not been checked for calibration.
+- One language model request runs at a time; others are told it is busy. A request can hold a server thread for up to 90 s.
+- The model artifact is a joblib file, which can execute code when loaded: only load files this project created.
+- Token counts cover what Ollama reports; no cost is calculated.
 - SQLite is a temporary fallback. PostgreSQL behavior, including concurrency, is unverified.
 - No TLS locally, so the session cookie is not marked `Secure`. Browsers share `localhost` cookies across ports, so another local web app on the same host name is inside the trust boundary.
 - No multi-factor authentication (MFA), single sign-on (SSO) or self-service password change; an administrator resets passwords.
@@ -165,7 +203,7 @@ Suggested reading order for a reviewer: 02 → 04 → 07 → 06 → 08.
 | Delivery | Docker, GitHub Actions |
 | Observability | OpenTelemetry |
 | Security | Local development accounts, hashed passwords, JWT, role-based access control; external SSO later |
-| Quality | Agent evaluation framework (to be selected in Phase 2B) |
+| Quality | Evaluation scripts in `app.ml`; agent evaluation framework to be selected with the agent workflow |
 
 ## Relationship to other projects
 

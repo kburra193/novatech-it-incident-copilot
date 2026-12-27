@@ -252,7 +252,7 @@ def test_not_found(client, url):
 
 def test_operational_data_is_read_only(client):
     paths = client.app.openapi()["paths"]
-    data = {p: ops for p, ops in paths.items() if not p.startswith(("/api/v1/auth/", "/api/v1/admin/"))}
+    data = {p: ops for p, ops in paths.items() if not p.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/classification/"))}
     assert {method for ops in data.values() for method in ops} == {"get"}
     assert client.post("/api/v1/incidents", json={}).status_code == 405
 

@@ -1,7 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from urllib.parse import urlsplit
+
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +27,20 @@ class Settings(BaseSettings):
     login_max_failures_per_account: int = 5
     login_max_failures_per_client: int = 20
     cookie_secure: bool = False  # local development is plain HTTP
+
+    # Classification. The model service must be on this machine: ticket text never leaves it.
+    model_dir: Path = REPO_ROOT / "data" / "generated" / "models"
+    ollama_url: str = "http://127.0.0.1:11434"
+    llm_model: str = "qwen2.5:1.5b"
+    llm_timeout_seconds: float = 90
+    llm_retries: int = 1
+
+    @field_validator("ollama_url")
+    @classmethod
+    def _local_only(cls, value: str) -> str:
+        if urlsplit(value).hostname not in ("127.0.0.1", "localhost"):
+            raise ValueError("OLLAMA_URL must point to this machine")
+        return value
 
     def signing_key(self) -> str:
         value = self.jwt_secret.get_secret_value() if self.jwt_secret else ""

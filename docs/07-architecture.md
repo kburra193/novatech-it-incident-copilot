@@ -4,7 +4,7 @@
 
 ## Implemented so far
 
-Phases 1 and 2A. No agents, retrieval, MCP, models or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records and user administration.
+Phases 1, 2A and 2B. No agents, retrieval, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration and classification history.
 
 ```mermaid
 flowchart LR
@@ -59,6 +59,42 @@ sequenceDiagram
 ### Audit records
 
 Stored in `audit_events` with time, actor, outcome, reason, target, request ID and correlation ID: sign-in success and failure, logout, refused refresh, denied access, and user creation, change and password reset. Passwords and tokens are never passed to the audit code. Administrators read it in the app.
+
+### Classification
+
+```mermaid
+flowchart LR
+    T["Ticket text"] --> R["Keyword rules"]
+    T --> M["TF-IDF and logistic regression"]
+    T --> L["Qwen 2.5 1.5B in local Ollama"]
+    R --> C["Category or abstain"]
+    M --> C
+    L --> V["Schema check"] --> C
+    C --> TEAM["Team from service ownership"]
+    IU["Recorded or entered impact and urgency"] --> P["Priority matrix"]
+    TEAM --> H["Suggestion for a person"]
+    P --> H
+    H --> REC[("History and telemetry, no ticket text")]
+```
+
+| Item | Implementation |
+|---|---|
+| Model input | Ticket text only; for an existing incident, its description |
+| Team | Owner of the named service, else the only team owning the category, else none |
+| Priority | Impact and urgency matrix only; never from wording or from a model |
+| Abstention | Fewer than 3 words; rules: no match or a tie; TF-IDF: probability below 0.25 or no known words; model: "unclear" |
+| Language model | Fixed category list in a JSON schema, validated; temperature 0; 90 s budget; one retry for bad output or a lost connection, none after a timeout; one call at a time |
+| Untrusted text | Delimited, delimiters stripped, no tools, loopback address enforced |
+| Training | `python -m app.ml.train`; artifact under `data/generated/models`, not in Git |
+| Access | `classification.use` for incident managers and IT engineers. An incident outside the user's teams is "not found"; history is the user's own; dataset-wide figures need all-team access |
+
+**Approved boundaries (Phase 2B review).**
+- No classification result, from the model or otherwise, may trigger assignment, a priority change or any other write. Using one for automation needs a new review and the Phase 4 approval workflow.
+- Incident managers and IT engineers classify incidents they may see; viewers and administrators cannot.
+- Subcategory prediction is deferred until suitable training labels exist.
+- No approach is approved for production. The model's susceptibility to prompt injection (4 of 6 test cases) is open.
+
+Differences from the target design: there is no redaction yet, because ticket text goes only to a model on this machine; and no rule-set priority floor.
 
 ### Not provided
 

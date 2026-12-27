@@ -14,8 +14,10 @@ from app import __version__, observability as obs
 from app.admin_api import router as admin_router
 from app.api import router
 from app.auth_api import router as auth_router
+from app.classification_api import router as classification_router
 from app.config import REPO_ROOT, Settings, get_settings
 from app.db import make_engine
+from app.ml import model as ml_model
 
 _CODES = {
     401: "unauthenticated", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
@@ -42,6 +44,8 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
         description="Fictional client, synthetic data. Local development only.",
     )
     app.state.settings = settings
+    app.state.ml_bundle = ml_model.load(settings.model_dir)
+    app.state.llm_transport = None  # tests replace this to mock the local model
     app.state.engine = engine
     app.state.sessions = sessionmaker(engine)
     app.state.schema_head = ScriptDirectory.from_config(
@@ -99,4 +103,5 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
     app.include_router(router)
     app.include_router(auth_router)
     app.include_router(admin_router)
+    app.include_router(classification_router)
     return app

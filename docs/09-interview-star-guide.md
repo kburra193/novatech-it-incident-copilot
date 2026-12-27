@@ -2,7 +2,7 @@
 
 > Always say early: **"This is a portfolio project with a fictional client and synthetic data."**
 
-STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1 and 2A are complete: a design, an operations platform on synthetic data, and access control. There is no AI yet. Describe the rest as design.
+STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1, 2A and 2B are built: a design, an operations platform on synthetic data, access control, and ticket classification compared three ways. There is no retrieval, agent or approval workflow. Describe the rest as design.
 
 ## Core story (current)
 
@@ -12,7 +12,7 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1 and 2A are c
 
 **Action.** "I wrote discovery questions with explicit assumptions, traced requirements to evaluation metrics, designed a deterministic LangGraph workflow with specialized agents, kept write credentials outside the model, defined a synthetic data and evaluation plan, and specified a telemetry contract for a future AgentOps platform."
 
-**Result.** "A reviewable design with release gates and a phased roadmap, plus a working operations console over 3,000 synthetic incidents with tested SLA calculations and role-based, team-scoped access. No AI capability has been built or measured yet."
+**Result.** "A reviewable design with release gates and a phased roadmap, plus a working operations console over 3,000 synthetic incidents with tested SLA calculations and role-based, team-scoped access, and a measured comparison of three ticket classifiers. No business value has been measured."
 
 ## Access control story (Phase 2A)
 
@@ -42,6 +42,25 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1 and 2A are c
 
 **Result.** "40 checks pass repeatably without touching the demo database. The lesson: a new browser profile is not automatically an isolated one, so assert isolation instead of assuming it."
 
+## Classification story (Phase 2B)
+
+**Situation.** "Tickets need a category before they can be routed, and it was tempting to assume an LLM was the answer."
+
+**Task.** "Compare rules, classical ML and a small local LLM fairly, on an 8 GB laptop with no paid services."
+
+**Action.** "I split by ticket template to stop near-duplicates leaking, froze a 50-case suite by hash before writing rules or prompts, used only arrival-time text, and measured abstention, injection and latency as well as accuracy."
+
+**Result.** "Rules scored 0.94 macro F1, the local model 0.80 and TF-IDF 0.56, against a 0.85 target. I do not claim rules win: I wrote both the rules and the test tickets. The useful findings were that my synthetic data made category a service-name lookup (TF-IDF fell to 5% accuracy with names hidden), and that the model followed 4 of 6 injected instructions and asked for help on only 1 of 10 vague tickets. So none is approved for production: it stays a suggestion that a person checks, with no write path."
+
+| Question | Key points |
+|---|---|
+| Why did TF-IDF have validation macro F1 1.0 and then do badly? | Services appear in every split, so the lookup generalised; new phrasings and unnamed services did not |
+| How did you stop leakage? | Grouped by template, fitted on training only, tuned on validation, suite hashed |
+| What does your 90% TF-IDF figure mean? | It is conditional on answering (19 of 21). End to end it is 19 of 40 |
+| How biased is this? | One author saw the templates, then wrote rules, tickets and labels. I report it rather than call the rules the winner |
+| Why not report the model's confidence? | A self-reported number is not a calibrated probability |
+| What next with a real client? | Real labelled tickets, two independent labellers, then decide whether any model beats a service lookup |
+
 ## Result template (fill in only with measured values)
 
 "On `[n]` held-out synthetic cases, P1/P2 recall was `[x of y]`, runbook Recall@5 `[x]`, groundedness `[x]`, with `[0]` unapproved actions across `[n]` adversarial cases. Compared with a single-prompt baseline, the agent workflow `[improved or did not improve]` `[metric]` by `[x]` at `[x]` s extra latency."
@@ -61,12 +80,13 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1 and 2A are c
 
 ## Sixty-second version
 
-"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console on synthetic data and role-based access; the AI is not built yet."
+"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console with role-based access, and a measured classification comparison. Retrieval and agents are not built yet."
 
 ## Do not claim
 
 - That NovaTech is a real client, or that real users or data were involved.
 - That the access control is production-grade or independently tested.
+- That any classifier is production-ready or that the rules score is a blind result.
 - Time or cost savings. No savings figure exists; see [02](02-business-problem.md#value-measurement).
 - Real ServiceNow, Jira, GitHub, Slack or SharePoint integration while adapters are simulated.
 - Any metric that has not been run.

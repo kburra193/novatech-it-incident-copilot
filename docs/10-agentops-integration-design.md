@@ -49,6 +49,22 @@ Only the groundwork exists. There is no OpenTelemetry export, trace, run record,
 | `event.name`, `event.outcome`, `event.reason` | Log attributes for security events: additive, and not part of the trace schema |
 | Audit records | Kept in the local database with usernames. They are **not** exported; telemetry is not the audit record |
 
+## Added in Phase 2B
+
+One log event per prediction, named `classification.prediction`, plus a stored history record. There is still no export, trace or span.
+
+| Field | Note |
+|---|---|
+| `novatech.run.id`, `novatech.workflow.name`, `.version` | Run is one classification request |
+| `novatech.model.name`, `novatech.model.version` | Additive. Rules version, training fingerprint or Ollama digest |
+| `duration_ms`, `event.outcome` (`classified`, `abstained`, `failed`), `error.type` | Per approach |
+| `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model` | Language model only |
+| `novatech.prompt.id`, `novatech.prompt.version` | Language model only; the hash is in the evaluation results |
+| `gen_ai.usage.input_tokens`, `.output_tokens` | Only when Ollama reports them |
+| `novatech.user.id_hash`, `novatech.user.role`, request and correlation IDs | As before |
+
+Ticket text and model explanations are neither logged nor stored.
+
 ## Trace model
 
 ```mermaid

@@ -13,6 +13,7 @@ const PERMISSION_TEXT: Record<string, string> = {
   'scope.all_teams': 'See every team',
   'users.manage': 'Manage users',
   'audit.read': 'Read the security audit',
+  'classification.use': 'Run incident classification and view model evaluation',
 }
 
 export function Profile() {

@@ -307,3 +307,28 @@ class AuditEvent(Base):
     detail: Mapped[str | None] = mapped_column(Text)
     request_id: Mapped[str | None] = mapped_column(String(128))
     correlation_id: Mapped[str | None] = mapped_column(String(128))
+
+
+# --- classification (Phase 2B) -----------------------------------------------
+
+
+class ClassificationRecord(Base):
+    """History and telemetry of predictions. Ticket text is deliberately not stored.
+
+    Never changes an incident; `incident_number` is not a foreign key so that a
+    dataset reload is unaffected.
+    """
+
+    __tablename__ = "classification_records"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    incident_number: Mapped[str | None] = mapped_column(String(16))
+    input_chars: Mapped[int]
+    impact: Mapped[str | None] = mapped_column(String(6))
+    urgency: Mapped[str | None] = mapped_column(String(6))
+    priority: Mapped[str | None] = mapped_column(String(2))
+    needs_review: Mapped[bool]
+    results: Mapped[str] = mapped_column(Text)  # JSON
+    request_id: Mapped[str | None] = mapped_column(String(128))
+    correlation_id: Mapped[str | None] = mapped_column(String(128))

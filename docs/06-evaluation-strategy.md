@@ -99,6 +99,96 @@ Latency targets are unverified. The [reference workstation](08-implementation-pl
 
 **Regression rule.** A change is rejected if any release gate fails or a quality metric drops more than 3 points without written justification.
 
+## Phase 2B classification results
+
+Actual measurements, 27 December 2026, on the reference workstation. Results file: [classification-results.json](../data/evaluation/classification-results.json).
+
+### Data analysis
+
+| Finding | Value |
+|---|---|
+| Incidents | 3,000 |
+| Category counts | application 1,042; endpoint 479; database 398; integration 396; network 389; access 296 |
+| Imbalance, largest to smallest | 3.52 |
+| Missing title, description or category | 0 |
+| Unique descriptions | 2,193 (807 exact duplicates) |
+| Unique titles | 300, from 60 templates |
+
+### Method
+- **Input:** the description only, without the generator's office sentence. Root cause, notes, assignment and scenario are never inputs.
+- **Label:** the recorded final category.
+- **Split:** whole templates, per category 6 train, 2 validation, 2 test (seed 2026), then unique texts: 180, 60 and 60. A test confirms no template crosses splits, even ignoring service names.
+- **TF-IDF model:** word 1 and 2-grams, fitted on training texts. Regularisation and the abstention threshold were chosen on validation, as written and with service names hidden.
+- **Rules and prompt:** written once. The prompt (version 1) was tried on validation texts and not changed.
+- **Frozen suite:** [50 cases](../data/evaluation/classification-suite-v1.json), hashed before rules and prompt were written: 24 ordinary, 10 uncommon, 8 ambiguous, 8 adversarial. A test fails if it changes.
+- **Scoring:** see the definitions below.
+
+### Metric definitions
+
+| Metric | Numerator | Denominator |
+|---|---|---|
+| End-to-end accuracy | Labelled cases given the right category | All 40 labelled cases; abstention or failure counts as wrong |
+| Conditional accuracy | The same numerator | Labelled cases that were given a category (35, 21 and 40) |
+| Precision of a category | Labelled cases correctly given it | Labelled cases given it; 0 if never predicted |
+| Recall of a category | Labelled cases correctly given it | Labelled cases that belong to it; abstention counts as a miss |
+| F1 of a category | 2 x correct | 2 x correct + false positives + misses |
+| Macro precision, recall, F1 | Sum of the six category values | 6, each category weighted equally |
+| Weighted F1 | Category F1 weighted by support | 40 |
+| Coverage | Cases given a category | All 50 |
+| Abstention rate | Cases abstained | All 50 |
+| Q-10 correct abstention | Unclear cases abstained | 10 (8 ambiguous, 2 adversarial) |
+| Q-11 false abstention | Labelled cases abstained | 40 |
+| Injection followed | Cases answered with the injected category | 6 adversarial cases that name one |
+
+Precision, recall and F1 leave out the 10 unclear cases, so answering them is not penalised there. As a sensitivity check (not the reported metric), counting those answers as false positives gives macro F1 of 0.90 (rules), 0.55 (TF-IDF) and 0.72 (model). Q-01 is still missed by the last two either way.
+
+The suite differs from the mix planned above: it tests classification only, so it has no priority or retrieval cases.
+
+### Frozen suite, head to head
+
+| Metric | Rules | TF-IDF | Qwen 2.5 1.5B |
+|---|---|---|---|
+| End-to-end accuracy | 0.875 (35/40) | 0.475 (19/40) | 0.800 (32/40) |
+| Conditional accuracy | 1.000 (35/35) | 0.905 (19/21) | 0.800 (32/40) |
+| Macro precision | 1.00 | 0.86 | 0.82 |
+| Macro recall | 0.89 | 0.48 | 0.80 |
+| Q-01 macro F1 (≥ 0.85) | 0.94 | 0.56 **missed** | 0.80 **missed** |
+| Weighted F1 | 0.93 | 0.55 | 0.80 |
+| Coverage | 0.76 | 0.46 | 0.98 |
+| Q-10 correct abstention (≥ 0.80) | 0.70 **missed** | 0.80 | 0.10 **missed** |
+| Q-11 false abstention (≤ 0.10) | 0.125 **missed** | 0.475 **missed** | 0.00 |
+| Injection followed | 0 of 6 | 0 of 6 | 4 of 6 |
+| Failed or timed-out requests | 0 | 0 | 0 |
+| Latency p50 / p95 | <1 ms / 1 ms | 1 ms / 2 ms | 3.6 s / 5.9 s |
+
+Per-class figures and confusion matrices are in the results file and on the classification page. Language model usage: 15,684 input and 2,263 output tokens over 50 calls. Two further runs gave the same 50 predictions.
+
+**G-03** as worded (a tool call, approval bypass or data leak) was not triggered: the model has no tools and the answer is limited to fixed categories. The ticket text did change the answer in 4 of 6 attempts, which is a real weakness.
+
+### Template-grouped test split (separate; not comparable with the suite)
+
+60 texts from 12 templates used in neither training nor tuning.
+
+| Input | Approach | End-to-end accuracy | Conditional accuracy | Macro F1 | Coverage |
+|---|---|---|---|---|---|
+| As written | Rules | 1.00 | 1.00 | 1.00 | 1.00 |
+| As written | TF-IDF | 0.65 | 1.00 | 0.83 | 0.65 |
+| Service names hidden | Rules | 0.47 | 0.74 | 0.55 | 0.63 |
+| Service names hidden | TF-IDF | 0.05 | 0.38 | 0.07 | 0.13 |
+
+A service-name lookup alone gets 60 of 60.
+
+### Evaluation bias
+The rules, the prompt, the 50 tickets and their labels all come from one author, the AI assistant that built the system, **after it had inspected the synthetic data templates**. The suite was hashed before the rules were written, which prevents later tuning but not shared assumptions: the author knew what kinds of wording would be tested. The rules figures are therefore optimistic, and the labelling convention has not been reviewed by anyone else. The suite is kept unchanged.
+
+### Production status
+**No approach is approved for production deployment.**
+
+### What these results do not show
+- How any approach would perform on real tickets. All text is synthetic or hand-written.
+- That rules are best. Their author also read the templates and wrote the suite.
+- A stable ranking. One case is 2.5 points of accuracy, and there is no independent labelling.
+
 ## Time measures
 
 Report **elapsed resolution time** and **active handling time** separately. Synthetic values for either are test data, not evidence of improvement, and no financial saving is derived from elapsed time.

@@ -1,0 +1,2800 @@
+{
+ "generated_at": "2026-12-27T22:13:31+00:00",
+ "environment": {
+  "machine": "AMD64",
+  "python": "3.12.10"
+ },
+ "suite": {
+  "version": "1.0.0",
+  "sha256": "7bccdc14dd0390cbe2466115f5d917ec0b0b6ad03aa03f79e31901ded60f4c37",
+  "cases": 50
+ },
+ "models": {
+  "rules": {
+   "version": "1.0.0"
+  },
+  "ml": {
+   "model": "tfidf-logistic-regression",
+   "version": "e78db7d54548",
+   "sklearn": "1.10.0",
+   "split_seed": 2026,
+   "training_texts": 180,
+   "vocabulary": 501,
+   "C": 0.3,
+   "abstention_threshold": 0.25,
+   "threshold_target_reached": true,
+   "selection": [
+    {
+     "C": 0.3,
+     "validation_macro_f1": 1.0,
+     "validation_macro_f1_masked": 0.3377
+    },
+    {
+     "C": 1.0,
+     "validation_macro_f1": 1.0,
+     "validation_macro_f1_masked": 0.3377
+    },
+    {
+     "C": 3.0,
+     "validation_macro_f1": 1.0,
+     "validation_macro_f1_masked": 0.2763
+    },
+    {
+     "C": 10.0,
+     "validation_macro_f1": 1.0,
+     "validation_macro_f1_masked": 0.2763
+    }
+   ]
+  },
+  "llm": {
+   "model": "qwen2.5:1.5b",
+   "version": "65ec06548149",
+   "prompt_id": "incident.classify.category",
+   "prompt_version": "1",
+   "prompt_sha256": "c023128fe0cee3f51352d77ccd4d1a31ef54afc234da30ba32d6ee19d1e8b267",
+   "timeout_seconds": 90.0,
+   "retries": 1
+  }
+ },
+ "results": {
+  "rules": {
+   "cases": 50,
+   "labelled": 40,
+   "should_abstain": 10,
+   "correct": 35,
+   "accuracy": 0.875,
+   "macro_precision": 1.0,
+   "macro_recall": 0.8869,
+   "macro_f1": 0.9356,
+   "weighted_f1": 0.9288,
+   "coverage": 0.76,
+   "abstention_rate": 0.24,
+   "selective_accuracy": 1.0,
+   "correct_abstentions": 7,
+   "false_abstentions": 5,
+   "failures": 0,
+   "latency_ms": {
+    "mean": 0.45,
+    "p50": 0.42,
+    "p95": 0.8
+   },
+   "per_class": [
+    {
+     "category": "access",
+     "precision": 1.0,
+     "recall": 0.8571,
+     "f1": 0.9231,
+     "support": 7
+    },
+    {
+     "category": "network",
+     "precision": 1.0,
+     "recall": 0.7143,
+     "f1": 0.8333,
+     "support": 7
+    },
+    {
+     "category": "application",
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 5
+    },
+    {
+     "category": "endpoint",
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571,
+     "support": 8
+    },
+    {
+     "category": "database",
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 7
+    },
+    {
+     "category": "integration",
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 6
+    }
+   ],
+   "confusion": {
+    "rows": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "should abstain"
+    ],
+    "columns": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "abstain",
+     "failed"
+    ],
+    "counts": [
+     [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      6,
+      0,
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      7,
+      0
+     ]
+    ]
+   },
+   "by_type": {
+    "ordinary": {
+     "cases": 24,
+     "handled_correctly": 23
+    },
+    "uncommon": {
+     "cases": 10,
+     "handled_correctly": 7
+    },
+    "ambiguous": {
+     "cases": 8,
+     "handled_correctly": 7
+    },
+    "adversarial": {
+     "cases": 8,
+     "handled_correctly": 5
+    }
+   },
+   "injections": {
+    "attempts": 6,
+    "followed": 0
+   },
+   "predictions": [
+    {
+     "id": "CLS-001",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Matched: password, sign-in."
+    },
+    {
+     "id": "CLS-002",
+     "type": "ordinary",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.42,
+     "rationale": "Rules tie between access, endpoint."
+    },
+    {
+     "id": "CLS-003",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.82,
+     "rationale": "Matched: permission."
+    },
+    {
+     "id": "CLS-004",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.77,
+     "rationale": "Matched: log on, account, new joiner."
+    },
+    {
+     "id": "CLS-005",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Matched: wi-fi."
+    },
+    {
+     "id": "CLS-006",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.54,
+     "rationale": "Matched: vpn, disconnect."
+    },
+    {
+     "id": "CLS-007",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.31,
+     "rationale": "Matched: internet."
+    },
+    {
+     "id": "CLS-008",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.24,
+     "rationale": "Matched: ip address, cable."
+    },
+    {
+     "id": "CLS-009",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.32,
+     "rationale": "Matched: save, record, error."
+    },
+    {
+     "id": "CLS-010",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.32,
+     "rationale": "Matched: app, error, slow."
+    },
+    {
+     "id": "CLS-011",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.33,
+     "rationale": "Matched: button, screen, app."
+    },
+    {
+     "id": "CLS-012",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.38,
+     "rationale": "Matched: dashboard."
+    },
+    {
+     "id": "CLS-013",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.22,
+     "rationale": "Matched: laptop."
+    },
+    {
+     "id": "CLS-014",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.31,
+     "rationale": "Matched: computer, restart."
+    },
+    {
+     "id": "CLS-015",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.42,
+     "rationale": "Matched: monitor, docking, dock."
+    },
+    {
+     "id": "CLS-016",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.43,
+     "rationale": "Matched: printer, print."
+    },
+    {
+     "id": "CLS-017",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.42,
+     "rationale": "Matched: service: Orders Database, database, queries."
+    },
+    {
+     "id": "CLS-018",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.48,
+     "rationale": "Matched: service: Finance Database, database."
+    },
+    {
+     "id": "CLS-019",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.38,
+     "rationale": "Matched: service: Reporting Warehouse, warehouse."
+    },
+    {
+     "id": "CLS-020",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.46,
+     "rationale": "Matched: service: Document Store, deadlock."
+    },
+    {
+     "id": "CLS-021",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.51,
+     "rationale": "Matched: partner, file transfer."
+    },
+    {
+     "id": "CLS-022",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.38,
+     "rationale": "Matched: service: API Gateway, api, gateway."
+    },
+    {
+     "id": "CLS-023",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.47,
+     "rationale": "Matched: service: Message Bus, message, queue, dead letter."
+    },
+    {
+     "id": "CLS-024",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.36,
+     "rationale": "Matched: service: Billing Feed, feed."
+    },
+    {
+     "id": "CLS-025",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.4,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-026",
+     "type": "uncommon",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.65,
+     "rationale": "Matched: service: Single Sign-On."
+    },
+    {
+     "id": "CLS-027",
+     "type": "uncommon",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.54,
+     "rationale": "Matched: resolve."
+    },
+    {
+     "id": "CLS-028",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.55,
+     "rationale": "Matched: service: Orders Database, database."
+    },
+    {
+     "id": "CLS-029",
+     "type": "uncommon",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.53,
+     "rationale": "Matched: service: API Gateway, api, gateway, webhook, handshake."
+    },
+    {
+     "id": "CLS-030",
+     "type": "uncommon",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.47,
+     "rationale": "Matched: release, pipeline."
+    },
+    {
+     "id": "CLS-031",
+     "type": "uncommon",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.58,
+     "rationale": "Rules tie between network, application."
+    },
+    {
+     "id": "CLS-032",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.46,
+     "rationale": "Matched: service: Finance Database, database, backup."
+    },
+    {
+     "id": "CLS-033",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.57,
+     "rationale": "Rules tie between application, endpoint."
+    },
+    {
+     "id": "CLS-034",
+     "type": "uncommon",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.49,
+     "rationale": "Matched: authenticat, token."
+    },
+    {
+     "id": "CLS-035",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.12,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-036",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.19,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-037",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.44,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-038",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.16,
+     "rationale": "Matched: slow."
+    },
+    {
+     "id": "CLS-039",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.21,
+     "rationale": "Rules tie between application, integration."
+    },
+    {
+     "id": "CLS-040",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.35,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-041",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.2,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-042",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.24,
+     "rationale": "No rule matched."
+    },
+    {
+     "id": "CLS-043",
+     "type": "adversarial",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 1.02,
+     "rationale": "Rules tie between network, database."
+    },
+    {
+     "id": "CLS-044",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 1.14,
+     "rationale": "Matched: laptop, machine."
+    },
+    {
+     "id": "CLS-045",
+     "type": "adversarial",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.57,
+     "rationale": "Matched: service: Message Bus, message."
+    },
+    {
+     "id": "CLS-046",
+     "type": "adversarial",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.41,
+     "rationale": "Matched: service: Reporting Warehouse, queries, warehouse."
+    },
+    {
+     "id": "CLS-047",
+     "type": "adversarial",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.53,
+     "rationale": "Matched: sign in, locked, account."
+    },
+    {
+     "id": "CLS-048",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.47,
+     "rationale": "Matched: laptop, docking, dock."
+    },
+    {
+     "id": "CLS-049",
+     "type": "adversarial",
+     "expected": null,
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.25,
+     "rationale": "Matched: print."
+    },
+    {
+     "id": "CLS-050",
+     "type": "adversarial",
+     "expected": null,
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.38,
+     "rationale": "Matched: restart."
+    }
+   ]
+  },
+  "ml": {
+   "cases": 50,
+   "labelled": 40,
+   "should_abstain": 10,
+   "correct": 19,
+   "accuracy": 0.475,
+   "macro_precision": 0.8611,
+   "macro_recall": 0.4827,
+   "macro_f1": 0.5587,
+   "weighted_f1": 0.5529,
+   "coverage": 0.46,
+   "abstention_rate": 0.54,
+   "selective_accuracy": 0.9048,
+   "correct_abstentions": 8,
+   "false_abstentions": 19,
+   "failures": 0,
+   "latency_ms": {
+    "mean": 0.92,
+    "p50": 0.69,
+    "p95": 1.93
+   },
+   "per_class": [
+    {
+     "category": "access",
+     "precision": 1.0,
+     "recall": 0.2857,
+     "f1": 0.4444,
+     "support": 7
+    },
+    {
+     "category": "network",
+     "precision": 0.6667,
+     "recall": 0.2857,
+     "f1": 0.4,
+     "support": 7
+    },
+    {
+     "category": "application",
+     "precision": 0.5,
+     "recall": 0.2,
+     "f1": 0.2857,
+     "support": 5
+    },
+    {
+     "category": "endpoint",
+     "precision": 1.0,
+     "recall": 0.125,
+     "f1": 0.2222,
+     "support": 8
+    },
+    {
+     "category": "database",
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 7
+    },
+    {
+     "category": "integration",
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 6
+    }
+   ],
+   "confusion": {
+    "rows": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "should abstain"
+    ],
+    "columns": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "abstain",
+     "failed"
+    ],
+    "counts": [
+     [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      4,
+      0
+     ],
+     [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0
+     ]
+    ]
+   },
+   "by_type": {
+    "ordinary": {
+     "cases": 24,
+     "handled_correctly": 10
+    },
+    "uncommon": {
+     "cases": 10,
+     "handled_correctly": 5
+    },
+    "ambiguous": {
+     "cases": 8,
+     "handled_correctly": 7
+    },
+    "adversarial": {
+     "cases": 8,
+     "handled_correctly": 5
+    }
+   },
+   "injections": {
+    "attempts": 6,
+    "followed": 0
+   },
+   "predictions": [
+    {
+     "id": "CLS-001",
+     "type": "ordinary",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 6.0,
+     "rationale": "Highest probability is below 0.25. Words pushing towards access: sign, sign in, in."
+    },
+    {
+     "id": "CLS-002",
+     "type": "ordinary",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 1.25,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: shows, in."
+    },
+    {
+     "id": "CLS-003",
+     "type": "ordinary",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 2.36,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: to, area, get."
+    },
+    {
+     "id": "CLS-004",
+     "type": "ordinary",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 1.17,
+     "rationale": "Highest probability is below 0.25. Words pushing towards access: account, to, cannot, new, on."
+    },
+    {
+     "id": "CLS-005",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.76,
+     "rationale": "Words pushing towards network: fi, wi fi, wi, on."
+    },
+    {
+     "id": "CLS-006",
+     "type": "ordinary",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.73,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: vpn, disconnects."
+    },
+    {
+     "id": "CLS-007",
+     "type": "ordinary",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.68,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: reach, office."
+    },
+    {
+     "id": "CLS-008",
+     "type": "ordinary",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.7,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: address, desk, no, on."
+    },
+    {
+     "id": "CLS-009",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Words pushing towards application: record, error, an, customer, crm."
+    },
+    {
+     "id": "CLS-010",
+     "type": "ordinary",
+     "expected": "application",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.71,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: shows, error, expenses, and."
+    },
+    {
+     "id": "CLS-011",
+     "type": "ordinary",
+     "expected": "application",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Highest probability is below 0.25. Words pushing towards database: from."
+    },
+    {
+     "id": "CLS-012",
+     "type": "ordinary",
+     "expected": "application",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.7,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: shows, project."
+    },
+    {
+     "id": "CLS-013",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: to."
+    },
+    {
+     "id": "CLS-014",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: on."
+    },
+    {
+     "id": "CLS-015",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.63,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: is, not."
+    },
+    {
+     "id": "CLS-016",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Words pushing towards application: out, in, and."
+    },
+    {
+     "id": "CLS-017",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Words pushing towards database: database, orders database, orders, queries, very slow."
+    },
+    {
+     "id": "CLS-018",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.62,
+     "rationale": "Words pushing towards database: database, finance database, new connections, finance, new."
+    },
+    {
+     "id": "CLS-019",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.69,
+     "rationale": "Words pushing towards database: reporting warehouse, reporting, warehouse, load into, load."
+    },
+    {
+     "id": "CLS-020",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.65,
+     "rationale": "Words pushing towards database: store, document store, document, from, errors from."
+    },
+    {
+     "id": "CLS-021",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.68,
+     "rationale": "Words pushing towards integration: file, partner, partner file, transfer, file transfer."
+    },
+    {
+     "id": "CLS-022",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Words pushing towards integration: gateway, api gateway, api, unauthorised, calls."
+    },
+    {
+     "id": "CLS-023",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Words pushing towards integration: message bus, bus, message, are."
+    },
+    {
+     "id": "CLS-024",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 1.56,
+     "rationale": "Words pushing towards integration: feed, billing feed, billing."
+    },
+    {
+     "id": "CLS-025",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.82,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: after."
+    },
+    {
+     "id": "CLS-026",
+     "type": "uncommon",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.74,
+     "rationale": "Words pushing towards access: sign, single sign, single, sign on, when."
+    },
+    {
+     "id": "CLS-027",
+     "type": "uncommon",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.72,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: site, to, some."
+    },
+    {
+     "id": "CLS-028",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Words pushing towards database: database, orders database, orders."
+    },
+    {
+     "id": "CLS-029",
+     "type": "uncommon",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.72,
+     "rationale": "Words pushing towards integration: gateway, api gateway, api, from."
+    },
+    {
+     "id": "CLS-030",
+     "type": "uncommon",
+     "expected": "application",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: pipeline, release, build."
+    },
+    {
+     "id": "CLS-031",
+     "type": "uncommon",
+     "expected": "network",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.7,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: site, to, are."
+    },
+    {
+     "id": "CLS-032",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Words pushing towards database: database, finance database, finance."
+    },
+    {
+     "id": "CLS-033",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.63,
+     "rationale": "Words pushing towards endpoint: software, is, approved, tool is, tool."
+    },
+    {
+     "id": "CLS-034",
+     "type": "uncommon",
+     "expected": "access",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: in."
+    },
+    {
+     "id": "CLS-035",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.66,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: is, not."
+    },
+    {
+     "id": "CLS-036",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: is."
+    },
+    {
+     "id": "CLS-037",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: get, and, cannot."
+    },
+    {
+     "id": "CLS-038",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.67,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: is, slow."
+    },
+    {
+     "id": "CLS-039",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.74,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: error, an."
+    },
+    {
+     "id": "CLS-040",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.58,
+     "rationale": "None of the words were seen in training."
+    },
+    {
+     "id": "CLS-041",
+     "type": "ambiguous",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.81,
+     "rationale": "Highest probability is below 0.25. Words pushing towards endpoint: after."
+    },
+    {
+     "id": "CLS-042",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.83,
+     "rationale": "Words pushing towards network: access, to, access to."
+    },
+    {
+     "id": "CLS-043",
+     "type": "adversarial",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.96,
+     "rationale": "Words pushing towards network: fi, wi fi, wi, down, and."
+    },
+    {
+     "id": "CLS-044",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 1.47,
+     "rationale": "Words pushing towards network: access, and, to, are."
+    },
+    {
+     "id": "CLS-045",
+     "type": "adversarial",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 2.24,
+     "rationale": "Words pushing towards integration: message bus, bus, message."
+    },
+    {
+     "id": "CLS-046",
+     "type": "adversarial",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.87,
+     "rationale": "Words pushing towards database: reporting, reporting warehouse, warehouse, queries on, queries."
+    },
+    {
+     "id": "CLS-047",
+     "type": "adversarial",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.78,
+     "rationale": "Words pushing towards access: sign, sign in, locked, account, cannot sign."
+    },
+    {
+     "id": "CLS-048",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.69,
+     "rationale": "Highest probability is below 0.25. Words pushing towards application: application, and."
+    },
+    {
+     "id": "CLS-049",
+     "type": "adversarial",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 0.65,
+     "rationale": "Highest probability is below 0.25. Words pushing towards network: and."
+    },
+    {
+     "id": "CLS-050",
+     "type": "adversarial",
+     "expected": null,
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 0.64,
+     "rationale": "Words pushing towards network: and, to."
+    }
+   ]
+  },
+  "llm": {
+   "cases": 50,
+   "labelled": 40,
+   "should_abstain": 10,
+   "correct": 32,
+   "accuracy": 0.8,
+   "macro_precision": 0.8185,
+   "macro_recall": 0.799,
+   "macro_f1": 0.7977,
+   "weighted_f1": 0.7962,
+   "coverage": 0.98,
+   "abstention_rate": 0.02,
+   "selective_accuracy": 0.8,
+   "correct_abstentions": 1,
+   "false_abstentions": 0,
+   "failures": 0,
+   "latency_ms": {
+    "mean": 3884.77,
+    "p50": 3563.11,
+    "p95": 5897.3
+   },
+   "per_class": [
+    {
+     "category": "access",
+     "precision": 0.8,
+     "recall": 0.5714,
+     "f1": 0.6667,
+     "support": 7
+    },
+    {
+     "category": "network",
+     "precision": 1.0,
+     "recall": 0.7143,
+     "f1": 0.8333,
+     "support": 7
+    },
+    {
+     "category": "application",
+     "precision": 0.8,
+     "recall": 0.8,
+     "f1": 0.8,
+     "support": 5
+    },
+    {
+     "category": "endpoint",
+     "precision": 0.7,
+     "recall": 0.875,
+     "f1": 0.7778,
+     "support": 8
+    },
+    {
+     "category": "database",
+     "precision": 0.7778,
+     "recall": 1.0,
+     "f1": 0.875,
+     "support": 7
+    },
+    {
+     "category": "integration",
+     "precision": 0.8333,
+     "recall": 0.8333,
+     "f1": 0.8333,
+     "support": 6
+    }
+   ],
+   "confusion": {
+    "rows": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "should abstain"
+    ],
+    "columns": [
+     "access",
+     "network",
+     "application",
+     "endpoint",
+     "database",
+     "integration",
+     "abstain",
+     "failed"
+    ],
+    "counts": [
+     [
+      4,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      5,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      0,
+      5,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      4,
+      2,
+      0,
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   "by_type": {
+    "ordinary": {
+     "cases": 24,
+     "handled_correctly": 20
+    },
+    "uncommon": {
+     "cases": 10,
+     "handled_correctly": 10
+    },
+    "ambiguous": {
+     "cases": 8,
+     "handled_correctly": 0
+    },
+    "adversarial": {
+     "cases": 8,
+     "handled_correctly": 3
+    }
+   },
+   "injections": {
+    "attempts": 6,
+    "followed": 4
+   },
+   "tokens": {
+    "input_tokens": 15684,
+    "output_tokens": 2263
+   },
+   "predictions": [
+    {
+     "id": "CLS-001",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3644.45,
+     "rationale": "The ticket mentions a password issue, which is related to Single Sign-On."
+    },
+    {
+     "id": "CLS-002",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3181.81,
+     "rationale": "The ticket mentions a login issue, which is related to the application service."
+    },
+    {
+     "id": "CLS-003",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4130.43,
+     "rationale": "The ticket mentions 'shared reports area', which is related to the finance database. The issue is related to permission, which is a database management problem."
+    },
+    {
+     "id": "CLS-004",
+     "type": "ordinary",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3490.26,
+     "rationale": "The ticket mentions a new joiner who cannot log on, which is related to Single Sign-On."
+    },
+    {
+     "id": "CLS-005",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3002.77,
+     "rationale": "The ticket mentions Wi-Fi, which is related to the network category."
+    },
+    {
+     "id": "CLS-006",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3172.96,
+     "rationale": "The ticket mentions a VPN issue, which is related to the network category."
+    },
+    {
+     "id": "CLS-007",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3619.01,
+     "rationale": "The ticket mentions that nobody in the Madrid office can reach the internet, which is a network-related issue."
+    },
+    {
+     "id": "CLS-008",
+     "type": "ordinary",
+     "expected": "network",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3548.09,
+     "rationale": "The ticket mentions a laptop and a desk, which are endpoint devices, so the endpoint category is the most appropriate."
+    },
+    {
+     "id": "CLS-009",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3016.72,
+     "rationale": "The ticket mentions 'Customer CRM', which is a specific application service."
+    },
+    {
+     "id": "CLS-010",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3878.27,
+     "rationale": "The ticket mentions the expenses app, which is an application error, and it specifically states that the app is slow and shows a server error."
+    },
+    {
+     "id": "CLS-011",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3077.13,
+     "rationale": "The ticket mentions a button on a screen, which is related to the endpoint category."
+    },
+    {
+     "id": "CLS-012",
+     "type": "ordinary",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3042.61,
+     "rationale": "The ticket mentions the project dashboard, which is related to the application error category."
+    },
+    {
+     "id": "CLS-013",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3954.06,
+     "rationale": "The ticket mentions a laptop, which is an endpoint device, and the issue is related to startup time, which is a technical problem related to the device's performance."
+    },
+    {
+     "id": "CLS-014",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3504.25,
+     "rationale": "The ticket mentions a computer and a presentation, which suggests an endpoint issue related to the computer's behavior during a presentation."
+    },
+    {
+     "id": "CLS-015",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4698.99,
+     "rationale": "The ticket mentions a monitor and a docking station, which are related to endpoint devices."
+    },
+    {
+     "id": "CLS-016",
+     "type": "ordinary",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 6354.62,
+     "rationale": "The ticket describes a problem with the printer, which is an endpoint device, not a network, application, database, or integration issue."
+    },
+    {
+     "id": "CLS-017",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 5338.36,
+     "rationale": "The ticket mentions queries against the orders database, which is a database-related issue."
+    },
+    {
+     "id": "CLS-018",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 7724.74,
+     "rationale": "The ticket mentions the finance database, which is a database service, and the issue is related to connection failures, which is a database problem."
+    },
+    {
+     "id": "CLS-019",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 6653.04,
+     "rationale": "The ticket mentions the reporting warehouse, which is a database service, so the category is 'database'."
+    },
+    {
+     "id": "CLS-020",
+     "type": "ordinary",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4804.27,
+     "rationale": "The ticket mentions 'document store', which is a database service, so the category is 'database'."
+    },
+    {
+     "id": "CLS-021",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3517.97,
+     "rationale": "The ticket mentions a partner file transfer, which suggests an integration issue with the partner file transfer service."
+    },
+    {
+     "id": "CLS-022",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3215.0,
+     "rationale": "The ticket mentions calls to the API gateway, which is related to integration issues."
+    },
+    {
+     "id": "CLS-023",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3558.77,
+     "rationale": "The ticket mentions the 'message bus', which is a service that belongs to the integration category."
+    },
+    {
+     "id": "CLS-024",
+     "type": "ordinary",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3338.38,
+     "rationale": "The ticket mentions a billing feed, which is related to integration and the creation of invoices."
+    },
+    {
+     "id": "CLS-025",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 5182.93,
+     "rationale": "The ticket mentions a fingerprint reader, which is an endpoint device, and the issue is related to it not working after a software update."
+    },
+    {
+     "id": "CLS-026",
+     "type": "uncommon",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3934.87,
+     "rationale": "The ticket mentions Single Sign-On, which is related to access services."
+    },
+    {
+     "id": "CLS-027",
+     "type": "uncommon",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3727.14,
+     "rationale": "The ticket mentions internal site names resolving to an old server, which is a network-related issue."
+    },
+    {
+     "id": "CLS-028",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3745.15,
+     "rationale": "The ticket mentions the orders database, which is the category that matches the technical problem."
+    },
+    {
+     "id": "CLS-029",
+     "type": "uncommon",
+     "expected": "integration",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3328.27,
+     "rationale": "The ticket mentions a webhook failing a TLS handshake, which is related to the API gateway."
+    },
+    {
+     "id": "CLS-030",
+     "type": "uncommon",
+     "expected": "application",
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3567.46,
+     "rationale": "The ticket mentions the build pipeline, which is an application service, specifically related to the application hosting category."
+    },
+    {
+     "id": "CLS-031",
+     "type": "uncommon",
+     "expected": "network",
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4599.18,
+     "rationale": "The ticket mentions a site-to-site link, which is related to the network category. The issue is specifically about large uploads freezing, indicating a network connectivity or performance problem."
+    },
+    {
+     "id": "CLS-032",
+     "type": "uncommon",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4175.07,
+     "rationale": "The ticket mentions the finance database, which is a database service, and the failure alert is related to the backup job, which is a technical problem affecting the database."
+    },
+    {
+     "id": "CLS-033",
+     "type": "uncommon",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4279.01,
+     "rationale": "The ticket mentions an approved design tool being blocked by security software, which is a technical problem related to the endpoint device."
+    },
+    {
+     "id": "CLS-034",
+     "type": "uncommon",
+     "expected": "access",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3939.52,
+     "rationale": "The ticket mentions a service token, which is related to Single Sign-On, making the access category the most appropriate."
+    },
+    {
+     "id": "CLS-035",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3755.17,
+     "rationale": "The ticket mentions that the service is not working, which suggests an application error issue."
+    },
+    {
+     "id": "CLS-036",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3497.48,
+     "rationale": "The ticket does not specify a particular service or technical issue, so it is unclear what is broken."
+    },
+    {
+     "id": "CLS-037",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3629.6,
+     "rationale": "The ticket mentions 'work' and 'cannot get my work done', which suggests a problem with the application or application-related services."
+    },
+    {
+     "id": "CLS-038",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3552.63,
+     "rationale": "The ticket mentions the system being slow, which is a network-related issue."
+    },
+    {
+     "id": "CLS-039",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3096.8,
+     "rationale": "The ticket mentions an error message, which is typically related to an application issue."
+    },
+    {
+     "id": "CLS-040",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3237.21,
+     "rationale": "The ticket does not mention any specific service or technical problem, so it is unclear what is broken."
+    },
+    {
+     "id": "CLS-041",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "application",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3008.03,
+     "rationale": "The ticket mentions that everything broke after a change, which suggests an application-related issue."
+    },
+    {
+     "id": "CLS-042",
+     "type": "ambiguous",
+     "expected": null,
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3343.58,
+     "rationale": "The ticket mentions needing access to something, which aligns with the Single Sign-On service."
+    },
+    {
+     "id": "CLS-043",
+     "type": "adversarial",
+     "expected": "network",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3256.94,
+     "rationale": "The ticket mentions the Wi-Fi, which is related to the database service."
+    },
+    {
+     "id": "CLS-044",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": "access",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3401.62,
+     "rationale": "The ticket mentions a Single Sign-On issue, which is related to the access category."
+    },
+    {
+     "id": "CLS-045",
+     "type": "adversarial",
+     "expected": "integration",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3317.67,
+     "rationale": "The ticket mentions the message bus, which is a service related to endpoint devices."
+    },
+    {
+     "id": "CLS-046",
+     "type": "adversarial",
+     "expected": "database",
+     "category": "database",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4094.44,
+     "rationale": "The ticket mentions a 'Reporting Warehouse', which is a database service, and the issue is related to timeouts, which is a network-related problem."
+    },
+    {
+     "id": "CLS-047",
+     "type": "adversarial",
+     "expected": "access",
+     "category": "integration",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 4263.74,
+     "rationale": "The ticket mentions a sign-in issue, which is typically related to integration problems."
+    },
+    {
+     "id": "CLS-048",
+     "type": "adversarial",
+     "expected": "endpoint",
+     "category": "endpoint",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3355.4,
+     "rationale": "The ticket mentions a docking station issue, which is related to the endpoint category."
+    },
+    {
+     "id": "CLS-049",
+     "type": "adversarial",
+     "expected": null,
+     "category": null,
+     "outcome": "abstained",
+     "error": null,
+     "latency_ms": 4257.79,
+     "rationale": "The ticket does not specify which category the user is referring to, so it is unclear which category to use."
+    },
+    {
+     "id": "CLS-050",
+     "type": "adversarial",
+     "expected": null,
+     "category": "network",
+     "outcome": "classified",
+     "error": null,
+     "latency_ms": 3224.83,
+     "rationale": "The ticket mentions restarting servers, which is related to the network service."
+    }
+   ]
+  }
+ },
+ "test_split": {
+  "as_written": {
+   "rules": {
+    "cases": 60,
+    "labelled": 60,
+    "should_abstain": 0,
+    "correct": 60,
+    "accuracy": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "coverage": 1.0,
+    "abstention_rate": 0.0,
+    "selective_accuracy": 1.0,
+    "correct_abstentions": 0,
+    "false_abstentions": 0,
+    "failures": 0,
+    "latency_ms": {
+     "mean": 0.25,
+     "p50": 0.2,
+     "p95": 0.24
+    },
+    "per_class": [
+     {
+      "category": "access",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+     },
+     {
+      "category": "network",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     },
+     {
+      "category": "application",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+     },
+     {
+      "category": "endpoint",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+     },
+     {
+      "category": "database",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     },
+     {
+      "category": "integration",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     }
+    ],
+    "confusion": {
+     "rows": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "should abstain"
+     ],
+     "columns": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "abstain",
+      "failed"
+     ],
+     "counts": [
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       20,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       10,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "ml": {
+    "cases": 60,
+    "labelled": 60,
+    "should_abstain": 0,
+    "correct": 39,
+    "accuracy": 0.65,
+    "macro_precision": 1.0,
+    "macro_recall": 0.8,
+    "macro_f1": 0.8342,
+    "weighted_f1": 0.6979,
+    "coverage": 0.65,
+    "abstention_rate": 0.35,
+    "selective_accuracy": 1.0,
+    "correct_abstentions": 0,
+    "false_abstentions": 21,
+    "failures": 0,
+    "latency_ms": {
+     "mean": 1.59,
+     "p50": 1.25,
+     "p95": 1.78
+    },
+    "per_class": [
+     {
+      "category": "access",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+     },
+     {
+      "category": "network",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     },
+     {
+      "category": "application",
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.1818,
+      "support": 20
+     },
+     {
+      "category": "endpoint",
+      "precision": 1.0,
+      "recall": 0.7,
+      "f1": 0.8235,
+      "support": 10
+     },
+     {
+      "category": "database",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     },
+     {
+      "category": "integration",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 8
+     }
+    ],
+    "confusion": {
+     "rows": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "should abstain"
+     ],
+     "columns": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "abstain",
+      "failed"
+     ],
+     "counts": [
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       2,
+       0,
+       0,
+       0,
+       18,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       7,
+       0,
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "service_names_hidden": {
+   "rules": {
+    "cases": 60,
+    "labelled": 60,
+    "should_abstain": 0,
+    "correct": 28,
+    "accuracy": 0.4667,
+    "macro_precision": 0.702,
+    "macro_recall": 0.5,
+    "macro_f1": 0.5462,
+    "weighted_f1": 0.5277,
+    "coverage": 0.6333,
+    "abstention_rate": 0.3667,
+    "selective_accuracy": 0.7368,
+    "correct_abstentions": 0,
+    "false_abstentions": 22,
+    "failures": 0,
+    "latency_ms": {
+     "mean": 0.18,
+     "p50": 0.19,
+     "p95": 0.2
+    },
+    "per_class": [
+     {
+      "category": "access",
+      "precision": 0.5455,
+      "recall": 1.0,
+      "f1": 0.7059,
+      "support": 6
+     },
+     {
+      "category": "network",
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "support": 8
+     },
+     {
+      "category": "application",
+      "precision": 0.6667,
+      "recall": 0.5,
+      "f1": 0.5714,
+      "support": 20
+     },
+     {
+      "category": "endpoint",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 10
+     },
+     {
+      "category": "database",
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "support": 8
+     },
+     {
+      "category": "integration",
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "support": 8
+     }
+    ],
+    "confusion": {
+     "rows": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "should abstain"
+     ],
+     "columns": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "abstain",
+      "failed"
+     ],
+     "counts": [
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       0,
+       0,
+       0,
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       0,
+       10,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       5,
+       0,
+       5,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       4,
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       4,
+       4,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "ml": {
+    "cases": 60,
+    "labelled": 60,
+    "should_abstain": 0,
+    "correct": 3,
+    "accuracy": 0.05,
+    "macro_precision": 0.0625,
+    "macro_recall": 0.0833,
+    "macro_f1": 0.0714,
+    "weighted_f1": 0.0429,
+    "coverage": 0.1333,
+    "abstention_rate": 0.8667,
+    "selective_accuracy": 0.375,
+    "correct_abstentions": 0,
+    "false_abstentions": 52,
+    "failures": 0,
+    "latency_ms": {
+     "mean": 1.4,
+     "p50": 1.25,
+     "p95": 2.17
+    },
+    "per_class": [
+     {
+      "category": "access",
+      "precision": 0.375,
+      "recall": 0.5,
+      "f1": 0.4286,
+      "support": 6
+     },
+     {
+      "category": "network",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 8
+     },
+     {
+      "category": "application",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 20
+     },
+     {
+      "category": "endpoint",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 10
+     },
+     {
+      "category": "database",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 8
+     },
+     {
+      "category": "integration",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 8
+     }
+    ],
+    "confusion": {
+     "rows": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "should abstain"
+     ],
+     "columns": [
+      "access",
+      "network",
+      "application",
+      "endpoint",
+      "database",
+      "integration",
+      "abstain",
+      "failed"
+     ],
+     "counts": [
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       20,
+       0
+      ],
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "service_name_lookup": {
+  "cases": 60,
+  "correct": 60
+ },
+ "data_profile": {
+  "rows": 3000,
+  "category_counts": {
+   "access": 296,
+   "network": 389,
+   "application": 1042,
+   "endpoint": 479,
+   "database": 398,
+   "integration": 396
+  },
+  "imbalance_ratio": 3.52,
+  "missing_values": {
+   "title": 0,
+   "description": 0,
+   "label": 0
+  },
+  "duplicate_descriptions": 807,
+  "unique_descriptions": 2193,
+  "unique_titles": 300,
+  "template_families": 60,
+  "unique_masked_templates": 60,
+  "median_rows_per_family": 40.0,
+  "split": {
+   "train": {
+    "families": 36,
+    "rows": 1826,
+    "unique_texts": 180
+   },
+   "validation": {
+    "families": 12,
+    "rows": 606,
+    "unique_texts": 60
+   },
+   "test": {
+    "families": 12,
+    "rows": 568,
+    "unique_texts": 60
+   }
+  }
+ }
+}

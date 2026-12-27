@@ -4,11 +4,11 @@ import { Empty } from './components'
 import { formatDay, formatNumber, formatPercent } from './format'
 import type { TeamCompliance, VolumePoint } from './types'
 
-export interface Bar { key: string; label: string; value: number; color?: string; to?: string; detail?: string }
+export interface Bar { key: string; label: string; value: number; color?: string; to?: string; detail?: string; display?: string }
 
 /** Horizontal bars with the value written at the end of each. */
-export function BarList({ bars }: { bars: Bar[] }) {
-  const max = Math.max(0, ...bars.map((b) => b.value))
+export function BarList({ bars, max: scale }: { bars: Bar[]; max?: number }) {
+  const max = scale ?? Math.max(0, ...bars.map((b) => b.value))
   if (max === 0) return <Empty>No incidents to chart.</Empty>
   return (
     <ul className="bars">
@@ -19,10 +19,10 @@ export function BarList({ bars }: { bars: Bar[] }) {
             <span className="bar-track">
               {bar.value > 0 && <span className="bar-fill" style={{ width: `${(bar.value / max) * 100}%`, background: bar.color }} />}
             </span>
-            <span className="bar-value">{formatNumber(bar.value)}</span>
+            <span className="bar-value">{bar.display ?? formatNumber(bar.value)}</span>
           </>
         )
-        const title = `${bar.label}: ${formatNumber(bar.value)}${bar.detail ? `. ${bar.detail}` : ''}`
+        const title = `${bar.label}: ${bar.display ?? formatNumber(bar.value)}${bar.detail ? `. ${bar.detail}` : ''}`
         return <li key={bar.key} title={title}>{bar.to ? <Link to={bar.to}>{row}</Link> : <div>{row}</div>}</li>
       })}
     </ul>

@@ -43,6 +43,9 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could.
 | FR-21 | M | Keep simulated and real authorized integration modes separate, with no fallback between them | BR-04, BR-05 |
 | FR-22 | M | Let an administrator create users, assign roles and teams, disable accounts and reset passwords, without changing their own role or status | BR-04 |
 | FR-23 | M | Limit incident data, including totals and charts, to the teams the user may see, and record security events (sign-in, sign-out, denied access, user changes) | BR-04, BR-05 |
+| FR-24 | M | Compare rule-based, machine-learning and local language model classification on the same cases, and report measured results including missed targets | BR-02, BR-06 |
+| FR-25 | M | Keep classification history and per-prediction telemetry without storing ticket text | BR-05, BR-06 |
+| FR-26 | M | Classification output is advisory: it never assigns an incident, changes a priority or writes to a record | BR-04 |
 
 ## Non-functional requirements
 
@@ -114,11 +117,11 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 
 | Requirement | Phase | Verified by |
 |---|---|---|
-| FR-01 | 1, 2B | Ingestion tests (done); manual entry tests (Phase 2B) |
-| FR-02 | 3 | Q-01 |
-| FR-03 | 3 | Q-02, Q-03 |
-| FR-04 | 2B | Q-05 |
-| FR-05 | 2B | Q-04 |
+| FR-01 | 1, 2C | Ingestion tests (done); manual entry tests (Phase 2C) |
+| FR-02 | 2B, 3 | Classification tests (done); Q-01. Category and team only: no subcategory, no affected-service prediction |
+| FR-03 | 2B, 3 | Priority from given impact and urgency (done); proposing impact and urgency, Q-02 and Q-03 (Phase 3) |
+| FR-04 | 2C | Q-05 |
+| FR-05 | 2C | Q-04 |
 | FR-06 | 3 | Q-06 |
 | FR-07 | 3 | Q-07, Q-08, Q-09, Q-12 |
 | FR-08 | 3 | Q-10, Q-11 |
@@ -137,29 +140,32 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | FR-21 | 4 | Mode isolation tests |
 | FR-22 | 2A | User administration tests (done) |
 | FR-23 | 2A | Cross-team, aggregate and audit tests (done) |
+| FR-24 | 2B | Evaluation and metric tests (done) |
+| FR-25 | 2B | History and telemetry tests (done) |
+| FR-26 | 2B | No-write test with a steered model answer (done) |
 | NFR-01 | 3, 6 | M-01, M-02 |
 | NFR-02 | 6 | Load test |
 | NFR-03 | 6 | Outage drill |
 | NFR-04 | 3, 6 | M-03, failure injection |
 | NFR-05 | 2A, 6 | Secret scan and authentication tests (done); TLS, encryption at rest and threat review (Phase 6) |
-| NFR-06 | 2B | G-04 |
-| NFR-07 | 2A, 2B | API data scoping tests (done); G-02 on retrieval (Phase 2B) |
+| NFR-06 | 2C | G-04 |
+| NFR-07 | 2A, 2C | API data scoping tests (done); G-02 on retrieval (Phase 2C) |
 | NFR-08 | 4 | Audit completeness tests |
 | NFR-09 | 3 | Run record version check |
 | NFR-10 | 1 | Clean-machine local start |
-| NFR-11 | 1, 2B | Type checks and tests (done locally); CI (Phase 2B) |
+| NFR-11 | 1, 2C | Type checks and tests (done locally); CI (Phase 2C) |
 | NFR-12 | 5 | M-04, budget limit test |
 | NFR-13 | 6 | Accessibility check |
 | NFR-14 | 4 | Retry and replay tests |
 | TR-01 | 1 | Production build |
 | TR-02 | 1, 3 | API tests (Phase 1); streaming progress (Phase 3) |
-| TR-03 | 1, 2B | Migration tests on SQLite; PostgreSQL and pgvector untested |
+| TR-03 | 1, 2C | Migration tests on SQLite; PostgreSQL and pgvector untested |
 | TR-04 | 3 | Integration tests |
 | TR-05 | 3 | Trajectory tests |
 | TR-06 | 3 | Tool schema tests |
-| TR-07 | 3 | Provider interface tests |
+| TR-07 | 2B, 3 | Local Ollama client tests (done); provider interface with a second provider (Phase 3) |
 | TR-08 | 6 | Stack start check |
-| TR-09 | 2B, 5 | Pipeline run |
+| TR-09 | 2C, 5 | Pipeline run |
 | TR-10 | 5 | Trace export test |
 | TR-11 | 2A | Authentication and role tests (done) |
-| TR-12 | 2B, 5 | Evaluation runner in CI |
+| TR-12 | 2B, 5 | Frozen suite hash and evaluation runner tests (done); runner in CI (Phase 5) |

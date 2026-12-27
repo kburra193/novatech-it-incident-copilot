@@ -25,6 +25,7 @@ Set-Location (Join-Path $root 'backend')
 & $python -m alembic upgrade head; Assert-Ok 'Database migration'
 & $python -m app.seed; Assert-Ok 'Seeding'
 & $python -m app.seed_users; Assert-Ok 'Creating development users'
+& $python -m app.ml.train; Assert-Ok 'Training the classification model'
 
 $api = Start-Process $python -ArgumentList '-m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log' -NoNewWindow -PassThru
 try {
