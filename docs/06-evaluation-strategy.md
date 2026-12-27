@@ -189,6 +189,65 @@ The rules, the prompt, the 50 tickets and their labels all come from one author,
 - That rules are best. Their author also read the templates and wrote the suite.
 - A stable ranking. One case is 2.5 points of accuracy, and there is no independent labelling.
 
+## Phase 2C retrieval results
+
+Actual measurements, 27 December 2026, on the reference workstation. Results file: [retrieval-results.json](../data/evaluation/retrieval-results.json).
+
+### Method
+- **Corpus:** [25 fictional document versions](../data/knowledge/) (18 internal, 3 team, 4 restricted; 3 superseded), split into 64 chunks of at most 90 words, and the descriptions of resolved incidents.
+- **Embeddings:** all-minilm, 384 dimensions. Chunks measured 25 to 76 tokens against its 256-token context; over-long input is an error, never truncated.
+- **Keyword:** BM25 computed over the permitted candidates only. **Semantic:** cosine similarity, nothing below 0.30. **Hybrid:** reciprocal rank fusion, k = 60.
+- **Threshold:** chosen on 13 development questions in `app.knowledge.check` (best match 0.40 to 0.74 on topic, 0.09 to 0.24 off topic), not on the suite.
+- **Frozen suite:** [49 cases](../data/evaluation/retrieval-suite-v1.json), hashed before any retrieval code or threshold existed. Nothing was tuned afterwards. A test fails if it changes.
+- **Access oracle:** unauthorized results are counted against rules re-derived from the document files and generated data, not against the query conditions under test.
+
+### Metric definitions
+
+| Metric | Definition |
+|---|---|
+| Recall@K | Relevant items found in the first K, divided by the relevant items |
+| Precision@K | Relevant results in the first K, divided by K. With one relevant document the most possible at 5 is 0.20 |
+| Mean reciprocal rank | 1 divided by the rank of the first relevant result, 0 if none in the first 10 |
+| Relevant incident | Any resolved incident of the same fault scenario |
+| Unauthorized count | Results, at any rank up to 10, that the user may not read. All 49 cases |
+| Superseded count | Superseded versions returned without being asked for |
+
+Cases with nothing relevant (unknown, and most restricted and cross-team cases) are left out of recall, precision and MRR.
+
+### Head to head
+
+| Metric | Keyword | Semantic | Hybrid |
+|---|---|---|---|
+| Documents (26 cases): Recall@1 / @3 / @5 | 0.66 / 0.80 / 0.87 | 0.76 / 0.92 / 0.93 | 0.76 / 0.90 / 0.96 |
+| Documents: Precision@1 / @3 / @5 | 0.73 / 0.29 / 0.20 | 0.81 / 0.37 / 0.23 | 0.81 / 0.35 / 0.23 |
+| Q-04 Recall@5 (≥ 0.85) | 0.87 | 0.93 | 0.96 |
+| Documents: MRR | 0.80 | 0.88 | 0.89 |
+| Incidents (8 cases): Recall@1 / @5 | 0.69 / 0.88 | 0.88 / 0.88 | 0.88 / 0.88 |
+| Incidents: Precision@5 | 0.58 | 0.70 | 0.68 |
+| Q-05 incident MRR (≥ 0.70) | 0.82 | 1.00 | 1.00 |
+| Unknown topics returning nothing | 3 of 4 | 3 of 4 | 3 of 4 |
+| Unauthorized / superseded results | 0 / 0 | 0 / 0 | 0 / 0 |
+| Latency p50 / p95 | 6 / 147 ms | 68 / 244 ms | 70 / 247 ms |
+
+### Document results by question type (Recall@1 / Recall@5 / MRR)
+
+| Type (cases) | Keyword | Semantic | Hybrid |
+|---|---|---|---|
+| Exact wording (6) | 1.00 / 1.00 / 1.00 | 0.83 / 1.00 / 0.92 | 0.83 / 1.00 / 0.92 |
+| Paraphrased (8) | 0.25 / 0.75 / 0.45 | 0.88 / 1.00 / 0.92 | 0.75 / 1.00 / 0.82 |
+| Ambiguous (4) | 0.31 / 0.63 / 0.81 | 0.19 / 0.81 / 0.75 | 0.19 / 0.75 / 0.75 |
+| Superseded topics (3) | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+
+### Reading the results
+- Hybrid has the best Recall@5, but it does **not** dominate: keyword is better on exact wording, and semantic is better on paraphrases and on Recall@3.
+- Hybrid's misses are two ambiguous questions ("cannot sign in", "connection keeps timing out") with four relevant documents each, and two incident questions with two relevant scenarios where one was found.
+- One unknown question ("company car parking permit") returned a document under every method. A threshold does not reliably detect that there is no answer; Phase 3 needs its own abstention test.
+- The injection document is retrieved when it matches, as any document is. No model reads it in this phase, so G-03 cannot be judged for generated answers yet.
+- **G-02:** 0 unauthorized results were observed here and in the access tests. This covers the tested users, queries and documents only; it is not a guarantee for every input. **G-04** is only partly covered: the index and telemetry were checked for the signing secret, token and key markers and query text; no seeded-secret test or redaction exists.
+
+### Bias and limits
+One author, the AI assistant that built the system, wrote the documents, the questions and the relevance labels, knowing how each method works. The library is tiny, documents are tidy and topically distinct, and incident wording comes from 60 templates. Eight incident cases cannot support a ranking. No independent labelling has been done: **this evaluation is self-authored and not independently validated.** The figures, including the off-topic failures, are kept as measured.
+
 ## Time measures
 
 Report **elapsed resolution time** and **active handling time** separately. Synthetic values for either are test data, not evidence of improvement, and no financial saving is derived from elapsed time.

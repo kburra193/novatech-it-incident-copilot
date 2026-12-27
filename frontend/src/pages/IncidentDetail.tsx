@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useApi } from '../api'
+import { useSession } from '../auth'
 import { Async, PageHeader, PriorityTag, SlaTag, StatusTag } from '../components'
 import { formatDateTime, formatMinutes, STATUS_LABELS } from '../format'
 import type { IncidentDetail as Detail, SlaState } from '../types'
@@ -27,6 +28,7 @@ function SlaClock({ name, opened, due, done, asOf, state }: { name: string; open
 export default function IncidentDetail() {
   const { number = '' } = useParams()
   const state = useApi<Detail>(`/incidents/${encodeURIComponent(number)}`)
+  const { can } = useSession()
   return (
     <>
       <p><Link to="/incidents">Back to incident explorer</Link></p>
@@ -45,6 +47,7 @@ export default function IncidentDetail() {
               <section className="panel">
                 <h2>Details</h2>
                 <p>{i.description}</p>
+                {can('knowledge.read') && <p><Link to={`/knowledge?tab=incidents&incident=${i.number}`}>Find similar resolved incidents</Link></p>}
                 <dl className="facts">
                   <div><dt>Affected service</dt><dd><Link to={`/services?service=${i.service_id}`}>{i.service}</Link> (tier {i.service_tier})</dd></div>
                   <div><dt>Category</dt><dd>{i.category}{i.initial_category !== i.category && `, first logged as ${i.initial_category}`}</dd></div>

@@ -8,10 +8,10 @@ An AI copilot that helps IT support engineers classify incidents, investigate hi
 
 | Item | State |
 |---|---|
-| Current phase | **Phase 2B: incident classification and model evaluation, complete. Not approved for production.** Retrieval (2C) has not started |
+| Current phase | **Phase 2C: knowledge base and permission-aware retrieval, complete and approved.** Phase 3 has not started. Phase 2B classification is not approved for production |
 | Database | **SQLite development fallback.** PostgreSQL is the target and has **not** been tested |
 | Integrations | None. All data is synthetic and the app is simulated |
-| AI and ML | Ticket classification only: rules, TF-IDF with logistic regression, and a local Qwen 2.5 1.5B model. Suggestions only. No RAG, LangGraph, MCP or approval workflow |
+| AI and ML | Ticket classification (rules, TF-IDF with logistic regression, local Qwen 2.5 1.5B) and retrieval (keyword, local all-minilm embeddings, hybrid). **Retrieval only: no generated answers**, LangGraph, MCP or approval workflow |
 | Authentication | **Local development only.** Local accounts with server-side roles; listens on 127.0.0.1. **No TLS, SSO, MFA or independent security review.** Do not expose it |
 
 ## Read before using any figure
@@ -22,15 +22,33 @@ An AI copilot that helps IT support engineers classify incidents, investigate hi
 - **Access control is for local development.** It has had automated tests, not an independent security review or penetration test.
 - **No accessibility or load testing has been completed.**
 
+## Retrieval results
+
+Measured on 27 December 2026 on **49 frozen cases**, the same for all three methods, with the real local all-minilm model.
+
+| Measure (target) | Keyword | Semantic | Hybrid |
+|---|---|---|---|
+| Documents, Recall@1 (26 cases) | 0.66 | 0.76 | 0.76 |
+| Documents, Recall@5 (≥ 0.85) | 0.87 | 0.93 | 0.96 |
+| Documents, mean reciprocal rank | 0.80 | 0.88 | 0.89 |
+| Similar incidents, mean reciprocal rank (≥ 0.70, only 8 cases) | 0.82 | 1.00 | 1.00 |
+| Unknown topics returning nothing | 3 of 4 | 3 of 4 | 3 of 4 |
+| Unauthorized results | 0 | 0 | 0 |
+| Superseded results | 0 | 0 | 0 |
+| Latency p95 | 147 ms | 244 ms | 247 ms |
+
+**These figures are self-authored and not independently validated, and are optimistic.** Zero unauthorized results means none was observed in the 49 tested cases and the access tests; it is not a guarantee. One author (the AI assistant that built this) wrote the 25 documents, the questions and the relevance labels, over a tiny synthetic library. They show that the pipeline works, not how it would perform on real runbooks. Method, per-type results and misses: [evaluation strategy](docs/06-evaluation-strategy.md#phase-2c-retrieval-results).
+
 ## Implemented and planned
 
-| Implemented (Phases 1, 2A and 2B) | Planned, not built |
+| Implemented (Phases 1 to 2C) | Planned, not built |
 |---|---|
-| Executive dashboard, incident explorer and details, service catalog, SLA dashboard, support teams | Similar-incident search, runbook retrieval, log analysis, resolution recommendations |
+| Executive dashboard, incident explorer and details, service catalog, SLA dashboard, support teams | Log analysis, resolution recommendations, generated answers |
 | 3,000 reproducible synthetic incidents with SLA clocks and history | Human approval workflow and any business write action |
 | Sign-in, four roles, team-scoped data, user administration, security audit | External SSO, multi-factor sign-in, self-service password change |
 | Category classification compared three ways, with measured evaluation and history | Subcategory, automatic impact and urgency |
-| Request and correlation IDs, JSON logs | OpenTelemetry, AgentOps export, CI, Docker, Redis, pgvector, manual incident entry |
+| Knowledge base of 25 fictional document versions; keyword, semantic and hybrid search over documents and resolved incidents | Redaction, pgvector, document upload and editing |
+| Request and correlation IDs, JSON logs | OpenTelemetry, AgentOps export, CI, Docker, Redis, manual incident entry |
 
 ## Roles
 
@@ -39,11 +57,11 @@ Every rule is enforced by the API; the menus only follow it.
 | Role | Sees | Team limit |
 |---|---|---|
 | Administrator | User management, security audit, service catalog without incident figures. **No incident data** | Not applicable |
-| Incident Manager | All incident screens, requester identity, engineer workload, classification with all evaluation figures | All teams |
-| IT Engineer | All incident screens, requester identity, engineer workload, classification with frozen-suite figures only | Assigned teams only |
-| Viewer | All incident screens; no requester identity, no engineer workload | Assigned teams only |
+| Incident Manager | All incident screens, requester identity, engineer workload, classification with all evaluation figures; knowledge base including restricted documents and case-level retrieval metrics | All teams |
+| IT Engineer | All incident screens, requester identity, engineer workload, classification with frozen-suite figures only; knowledge base including restricted documents of own teams | Assigned teams only |
+| Viewer | All incident screens; no requester identity, no engineer workload; knowledge base without restricted documents | Assigned teams only |
 
-A user with no assigned team sees no incident data. Totals, charts and SLA figures are calculated only from the incidents the user may see.
+Internal documents are readable by every role with knowledge access; team documents need membership of the owning team. The administrator has no knowledge access. A user with no assigned team sees no incident data. Totals, charts and SLA figures are calculated only from the incidents the user may see.
 
 ## Classification results
 
@@ -76,13 +94,13 @@ Full method and figures: [evaluation strategy](docs/06-evaluation-strategy.md#ph
 
 ## Start it
 
-Needs Windows, Python 3.12 and Node.js (tested with 26). The language model approach also needs [Ollama](https://ollama.com) running with `qwen2.5:1.5b` already pulled; without it the other two still work.
+Needs Windows, Python 3.12 and Node.js (tested with 26). The language model approach also needs [Ollama](https://ollama.com) running with `qwen2.5:1.5b` already pulled; without it the other two still work. Semantic search needs `all-minilm`; without it keyword search still works.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependencies, migrates the database, loads data, writes a random signing secret to `.env`, trains the classification model and creates four users: `admin`, `manager`, `engineer` and `viewer`. `Ctrl+C` stops both servers.
+Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependencies, migrates the database, loads data, writes a random signing secret to `.env`, trains the classification model, indexes the knowledge base and creates four users: `admin`, `manager`, `engineer` and `viewer`. `Ctrl+C` stops both servers.
 
 **Signing in.** There are no default passwords. Random ones are written to `data/generated/dev-credentials.json` (ignored by Git, plain text, local development only). To choose your own, set `DEV_PASSWORD_<USERNAME>` in the environment before the users are first created. Users, roles and teams are defined in [data/dev-users.json](data/dev-users.json).
 
@@ -95,6 +113,9 @@ Open <http://127.0.0.1:5174>. The first run creates `.venv`, installs dependenci
 | Train the classifier | `cd backend; ..\.venv\Scripts\python -m app.ml.train` |
 | Evaluate (rewrites the results file) | `cd backend; ..\.venv\Scripts\python -m app.ml.evaluate --llm` |
 | Check the real local model | `cd backend; ..\.venv\Scripts\python -m app.ml.check_llm` |
+| Rebuild the search index (**needed after a data reload** or document change) | `cd backend; ..\.venv\Scripts\python -m app.knowledge.index` |
+| Evaluate retrieval (temporary database) | `cd backend; ..\.venv\Scripts\python -m app.knowledge.evaluate` |
+| Check the real embedding model | `cd backend; ..\.venv\Scripts\python -m app.knowledge.check` |
 | Backend tests | `cd backend; ..\.venv\Scripts\python -m pytest` |
 | Production build | `npm --prefix frontend run build` |
 | Browser checks (isolated; needs Google Chrome) | `node scripts\browser-check.mjs` |
@@ -107,9 +128,9 @@ Settings are optional; see [.env.example](.env.example).
 React and TypeScript call a FastAPI service through a local proxy. FastAPI uses SQLAlchemy; Alembic owns the schema. Every dashboard figure is calculated from database rows at request time. See the [implemented architecture](docs/07-architecture.md#implemented-so-far).
 
 ```text
-backend/    app (API, models, SLA rules, generator, ml/), alembic, tests
+backend/    app (API, models, SLA rules, generator, ml/, knowledge/), alembic, tests
 frontend/   React app
-data/       manifest.json, dev-users.json, evaluation/ (tracked); generated/ with models (ignored)
+data/       manifest.json, dev-users.json, knowledge/, evaluation/ (tracked); generated/ with models (ignored)
 scripts/    start.ps1, browser-check.mjs
 docs/       design documents
 ```
@@ -132,9 +153,9 @@ Run on the reference workstation on 27 December 2026.
 
 | Check | Result |
 |---|---|
-| Backend tests (pytest, SQLite, language model mocked) | 164 passed |
+| Backend tests (pytest, SQLite, language and embedding models mocked) | 196 passed |
 | TypeScript check and production build | Passed |
-| Browser checks (headless Chrome, all four roles, isolated database and profile) | 54 passed, both with the model unreachable and with the real model |
+| Browser checks (headless Chrome, all four roles, isolated database and profile) | 74 passed, both with Ollama unreachable and with the real models |
 | PostgreSQL | **Not tested.** Migration SQL was generated offline and never executed on a live server |
 
 ### Browser check isolation
@@ -154,6 +175,11 @@ The checks start their own copy of the app (ports 8011 and 5184) on a temporary 
 
 ## Limitations
 
+- Retrieval results rest on 49 single-author cases over 25 documents. The similarity threshold (0.30) was chosen on 13 separate development questions.
+- Search ranks in Python over every permitted chunk and incident wording on each request. This suits this size only; pgvector is not built.
+- Incident search matches the arrival description only. Root cause and resolution are shown as evidence, not searched.
+- **No redaction or sensitive-data validation.** All content is synthetic and embeddings are made on this machine. Both must be in place **before any LLM-generated answer is introduced (Phase 3)**, and before real data.
+- The index is rebuilt by hand. After a data reload, semantic search reports a stale index until it is rebuilt.
 - Classification is evaluated on synthetic and hand-written text by a single author, with no independent labelling.
 - TF-IDF probabilities have not been checked for calibration.
 - One language model request runs at a time; others are told it is busy. A request can hold a server thread for up to 90 s.

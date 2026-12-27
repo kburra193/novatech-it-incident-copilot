@@ -14,6 +14,8 @@ const PERMISSION_TEXT: Record<string, string> = {
   'users.manage': 'Manage users',
   'audit.read': 'Read the security audit',
   'classification.use': 'Run incident classification and view model evaluation',
+  'knowledge.read': 'Search and read the knowledge base',
+  'knowledge.read_restricted': 'Read restricted documents of your teams',
 }
 
 export function Profile() {

@@ -26,6 +26,7 @@ Set-Location (Join-Path $root 'backend')
 & $python -m app.seed; Assert-Ok 'Seeding'
 & $python -m app.seed_users; Assert-Ok 'Creating development users'
 & $python -m app.ml.train; Assert-Ok 'Training the classification model'
+& $python -m app.knowledge.index; Assert-Ok 'Indexing the knowledge base'
 
 $api = Start-Process $python -ArgumentList '-m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log' -NoNewWindow -PassThru
 try {

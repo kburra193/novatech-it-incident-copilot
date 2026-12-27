@@ -65,6 +65,20 @@ One log event per prediction, named `classification.prediction`, plus a stored h
 
 Ticket text and model explanations are neither logged nor stored.
 
+## Added in Phase 2C
+
+One log event per retrieval method and search, named `retrieval.search`. There is still no export, trace or span.
+
+| Field | Note |
+|---|---|
+| `novatech.retrieval.method`, `.index_version`, `.top_k`, `.result_count` | Method is `keyword`, `semantic` or `hybrid` |
+| `novatech.retrieval.result_ids` | **Internal documents only.** Team and restricted document IDs and incident numbers are withheld and counted in `.withheld_id_count` |
+| `novatech.embedding.model` | Semantic and hybrid |
+| `duration_ms`, `event.outcome` (`ok`, `empty`, `degraded`, `failed`), `error.type` | Per method |
+| `novatech.user.id_hash`, `novatech.user.role`, request and correlation IDs | As before |
+
+Query text and retrieved content are neither logged nor stored. Request logs replace incident numbers and document keys in `url.path` with `{incident}` and `{document}`. Sensitive incident or document identifiers must not be exposed through AgentOps telemetry (approved Phase 2C decision). Withholding IDs narrows the trace contract's `result_ids`; a platform must not assume the list is complete.
+
 ## Trace model
 
 ```mermaid

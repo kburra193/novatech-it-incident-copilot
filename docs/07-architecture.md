@@ -4,7 +4,7 @@
 
 ## Implemented so far
 
-Phases 1, 2A and 2B. No agents, retrieval, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration and classification history.
+Phases 1 to 2C. No agents, generated answers, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration, classification history and the search index build.
 
 ```mermaid
 flowchart LR
@@ -95,6 +95,40 @@ flowchart LR
 - No approach is approved for production. The model's susceptibility to prompt injection (4 of 6 test cases) is open.
 
 Differences from the target design: there is no redaction yet, because ticket text goes only to a model on this machine; and no rule-set priority floor.
+
+### Knowledge base and retrieval
+
+```mermaid
+flowchart LR
+    F["Markdown runbooks"] --> IX["Index build, run by hand"]
+    INC[("Resolved incidents")] --> IX
+    IX --> EMB["all-minilm in local Ollama"]
+    IX --> DB[("Documents, chunks, vectors")]
+    Q["Query or a visible incident"] --> PERM["Permission and team conditions in SQL"]
+    DB --> PERM
+    PERM --> KW["BM25"]
+    PERM --> SEM["Cosine similarity"]
+    KW --> RRF["Reciprocal rank fusion"]
+    SEM --> RRF
+    RRF --> OUT["Ranked existing text"]
+```
+
+| Item | Implementation |
+|---|---|
+| Access classes | `internal`: any user with `knowledge.read`. `team`: the owning team, or all-team users. `restricted`: as team, plus `knowledge.read_restricted` (not viewers). Administrators have neither |
+| Where enforced | In the database query that loads candidates. Ranking, counts and corpus statistics never see other rows; a test removes all restricted content and confirms a viewer's scores do not change |
+| Withheld documents | Same "not found" answer as a missing one; the attempt is audited |
+| Versions | Only current, effective versions are searched unless superseded ones are requested, and those are labelled |
+| Chunking | By heading, at most 90 words, prefixed with title and heading |
+| Vector storage | float32 blobs in SQLite, compared in Python. `Repository` is the interface a pgvector implementation would fill |
+| Historical incidents | Resolved or closed, within team scope, one result per distinct description, counted within that scope. The current incident is excluded and shown separately |
+| Failure | Without embeddings, semantic search reports why and hybrid returns keyword results marked as degraded |
+| Index version | Hash of chunk texts, chunker version and model digest; recorded on every search event |
+| Evaluation figures | Case-level detail only for all-team users who can read restricted documents |
+| Untrusted text | Stored and displayed as plain text. No model reads retrieved content, and nothing in it is executed |
+| Caching | No result cache |
+
+Restricted documents are stored unencrypted in the local database and repository, like all other data here. There is no redaction or sensitive-data validation; both are required before any generated answer is introduced (Phase 3). Request logs mask incident numbers and document keys, and retrieval events carry internal document IDs only. Audit records keep them, and are never exported.
 
 ### Not provided
 
@@ -318,7 +352,7 @@ The embedding model and dimension are recorded with each index version so the mo
 | Decision | Choice | Alternative considered | Reason |
 |---|---|---|---|
 | Orchestration | Explicit graph | LLM supervisor | Predictable, testable, auditable |
-| Vector store | pgvector | Dedicated vector database | One store is enough at this scale |
+| Vector store | pgvector (target); SQLite blobs now | Dedicated vector database | One store is enough at this scale |
 | Retrieval | Hybrid keyword and vector | Vector only | Error codes need exact matching |
 | Writes | Outside the model loop | Agent calls write tools | Injection cannot reach credentials |
 | Models | Local Ollama first | Hosted first | Privacy, cost, reproducibility |

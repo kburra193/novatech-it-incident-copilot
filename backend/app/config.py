@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:1.5b"
     llm_timeout_seconds: float = 90
     llm_retries: int = 1
+    embed_model: str = "all-minilm"
+    embed_timeout_seconds: float = 30
 
     @field_validator("ollama_url")
     @classmethod

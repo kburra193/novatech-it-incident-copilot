@@ -1,10 +1,12 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    LargeBinary,
     MetaData,
     String,
     Text,
@@ -332,3 +334,62 @@ class ClassificationRecord(Base):
     results: Mapped[str] = mapped_column(Text)  # JSON
     request_id: Mapped[str | None] = mapped_column(String(128))
     correlation_id: Mapped[str | None] = mapped_column(String(128))
+
+
+# --- knowledge base and retrieval index (Phase 2C) ----------------------------
+# Built by `python -m app.knowledge.index`. No foreign keys to dataset tables,
+# so that a dataset reload does not affect them.
+
+
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+    __table_args__ = (
+        CheckConstraint(_in("access", ("internal", "team", "restricted")), name="access"),
+        CheckConstraint(_in("status", ("current", "superseded")), name="status"),
+        UniqueConstraint("document_id", "version"),
+    )
+    key: Mapped[str] = mapped_column(String(30), primary_key=True)  # id@version
+    document_id: Mapped[str] = mapped_column(String(16))
+    version: Mapped[str] = mapped_column(String(10))
+    title: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(60))
+    service: Mapped[str] = mapped_column(String(80))
+    team: Mapped[str] = mapped_column(String(60))
+    access: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10))
+    effective_date: Mapped[date] = mapped_column(Date)
+    last_reviewed: Mapped[date] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text)
+
+
+class KnowledgeChunk(Base):
+    __tablename__ = "knowledge_chunks"
+    document_key: Mapped[str] = mapped_column(
+        ForeignKey("knowledge_documents.key", ondelete="CASCADE"), primary_key=True
+    )
+    ordinal: Mapped[int] = mapped_column(primary_key=True)
+    heading: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    text_sha256: Mapped[str] = mapped_column(String(64))
+
+
+class TextEmbedding(Base):
+    """A unit vector as float32 bytes. PostgreSQL would use a pgvector column."""
+
+    __tablename__ = "text_embeddings"
+    model_version: Mapped[str] = mapped_column(String(20), primary_key=True)
+    text_sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
+    vector: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class KnowledgeIndex(Base):
+    __tablename__ = "knowledge_index"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    index_version: Mapped[str] = mapped_column(String(20))
+    embed_model: Mapped[str] = mapped_column(String(60))
+    model_version: Mapped[str | None] = mapped_column(String(20))
+    dimension: Mapped[int | None]
+    documents: Mapped[int]
+    chunks: Mapped[int]
+    built_at: Mapped[datetime] = mapped_column(UTCDateTime)

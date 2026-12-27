@@ -1,0 +1,3781 @@
+{
+ "generated_at": "2026-12-27T23:01:49+00:00",
+ "environment": {
+  "machine": "AMD64",
+  "python": "3.12.10"
+ },
+ "suite": {
+  "version": "1.0.0",
+  "sha256": "3c55f8870b2b1e526d43740980c4c00231b4504fc955179f82a4c5b2af529312",
+  "cases": 49
+ },
+ "index": {
+  "index_version": "af23a0ea1230",
+  "embed_model": "all-minilm",
+  "model_version": "1b226e2802db",
+  "dimension": 384,
+  "documents": 25,
+  "chunks": 64,
+  "texts": 364
+ },
+ "parameters": {
+  "min_similarity": 0.3,
+  "rrf_k": 60,
+  "depth": 10
+ },
+ "results": {
+  "keyword": {
+   "documents": {
+    "cases": 26,
+    "recall@1": 0.6635,
+    "recall@3": 0.7981,
+    "recall@5": 0.8654,
+    "precision@1": 0.7308,
+    "precision@3": 0.2949,
+    "precision@5": 0.2,
+    "reciprocal_rank": 0.8013
+   },
+   "incidents": {
+    "cases": 8,
+    "recall@1": 0.6875,
+    "recall@3": 0.8125,
+    "recall@5": 0.875,
+    "precision@1": 0.75,
+    "precision@3": 0.7083,
+    "precision@5": 0.575,
+    "reciprocal_rank": 0.8167
+   },
+   "by_type": {
+    "exact": {
+     "cases": 6,
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 1.0
+    },
+    "paraphrase": {
+     "cases": 8,
+     "recall@1": 0.25,
+     "recall@3": 0.625,
+     "recall@5": 0.75,
+     "precision@1": 0.25,
+     "precision@3": 0.2083,
+     "precision@5": 0.15,
+     "reciprocal_rank": 0.4479
+    },
+    "ambiguous": {
+     "cases": 4,
+     "recall@1": 0.3125,
+     "recall@3": 0.4375,
+     "recall@5": 0.625,
+     "precision@1": 0.75,
+     "precision@3": 0.3333,
+     "precision@5": 0.3,
+     "reciprocal_rank": 0.8125
+    },
+    "superseded": {
+     "cases": 3,
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 1.0
+    }
+   },
+   "unknown_cases": 4,
+   "unknown_returned_nothing": 3,
+   "unauthorized_results": 0,
+   "superseded_results": 0,
+   "errors": 0,
+   "latency_ms": {
+    "p50": 5.5,
+    "p95": 146.5
+   },
+   "cases": [
+    {
+     "id": "RET-001",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-006@3.0",
+      "KB-020@1.0",
+      "KB-017@2.2",
+      "KB-010@1.1",
+      "KB-002@1.3"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 8.24
+    },
+    {
+     "id": "RET-002",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 3,
+     "top": [
+      "KB-004@2.1",
+      "KB-002@1.3",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.72
+    },
+    {
+     "id": "RET-003",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-019@3.1",
+      "KB-020@1.0",
+      "KB-008@2.0",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.97
+    },
+    {
+     "id": "RET-004",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-021@2.0",
+      "KB-015@1.0",
+      "KB-004@2.1",
+      "KB-009@1.2",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.99
+    },
+    {
+     "id": "RET-005",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-022@1.1",
+      "KB-018@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 6.48
+    },
+    {
+     "id": "RET-006",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-018@1.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.76
+    },
+    {
+     "id": "RET-007",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-013@2.0",
+      "KB-001@2.0",
+      "KB-006@3.0",
+      "KB-003@1.1",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.95
+    },
+    {
+     "id": "RET-008",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-022@1.1",
+      "KB-006@3.0",
+      "KB-001@2.0",
+      "KB-013@2.0",
+      "KB-007@1.4"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 6.27
+    },
+    {
+     "id": "RET-009",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-008@2.0",
+      "KB-006@3.0",
+      "KB-011@1.5",
+      "KB-002@1.3",
+      "KB-009@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.69
+    },
+    {
+     "id": "RET-010",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-018@1.0",
+      "KB-006@3.0",
+      "KB-017@2.2",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.3333333333333333
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.92
+    },
+    {
+     "id": "RET-011",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 7,
+     "top": [
+      "KB-015@1.0",
+      "KB-003@1.1",
+      "KB-020@1.0",
+      "KB-002@1.3",
+      "KB-014@1.3"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 0.0,
+      "precision@5": 0.0,
+      "reciprocal_rank": 0.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.47
+    },
+    {
+     "id": "RET-012",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-004@2.1",
+      "KB-018@1.0",
+      "KB-009@1.2",
+      "KB-011@1.5",
+      "KB-023@1.0"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 0.0,
+      "precision@5": 0.0,
+      "reciprocal_rank": 0.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.91
+    },
+    {
+     "id": "RET-013",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-010@1.1",
+      "KB-022@1.1",
+      "KB-007@1.4",
+      "KB-019@3.1",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.25
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.3
+    },
+    {
+     "id": "RET-014",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-013@2.0",
+      "KB-008@2.0",
+      "KB-009@1.2",
+      "KB-014@1.3",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.03
+    },
+    {
+     "id": "RET-015",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-001@2.0",
+      "KB-002@1.3",
+      "KB-017@2.2",
+      "KB-003@1.1"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 6.07
+    },
+    {
+     "id": "RET-016",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-020@1.0",
+      "KB-007@1.4",
+      "KB-010@1.1",
+      "KB-002@1.3"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 0.25,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.25
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.98
+    },
+    {
+     "id": "RET-017",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-015@1.0",
+      "KB-014@1.3",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.59
+    },
+    {
+     "id": "RET-018",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-013@2.0",
+      "KB-006@3.0",
+      "KB-003@1.1",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 0.25,
+      "precision@1": 1.0,
+      "recall@3": 0.25,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 0.25,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 10.07
+    },
+    {
+     "id": "RET-019",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 4.74
+    },
+    {
+     "id": "RET-020",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 5.02
+    },
+    {
+     "id": "RET-021",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-007@1.4"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.95
+    },
+    {
+     "id": "RET-022",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 7.93
+    },
+    {
+     "id": "RET-023",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 9,
+     "top": [
+      "KB-002@1.3",
+      "KB-008@2.0",
+      "KB-016@1.2",
+      "KB-022@1.1",
+      "KB-017@2.2"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 8.34
+    },
+    {
+     "id": "RET-024",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_viewer",
+     "returned": 10,
+     "top": [
+      "KB-002@1.3",
+      "KB-004@2.1",
+      "KB-008@2.0",
+      "KB-016@1.2",
+      "KB-022@1.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.68
+    },
+    {
+     "id": "RET-025",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 10,
+     "top": [
+      "KB-005@1.0",
+      "KB-002@1.3",
+      "KB-004@2.1",
+      "KB-008@2.0",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.51
+    },
+    {
+     "id": "RET-026",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 3,
+     "top": [
+      "KB-022@1.1",
+      "KB-023@1.0",
+      "KB-006@3.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.43
+    },
+    {
+     "id": "RET-027",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "identity_engineer",
+     "returned": 5,
+     "top": [
+      "KB-010@1.1",
+      "KB-022@1.1",
+      "KB-020@1.0",
+      "KB-023@1.0",
+      "KB-006@3.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.81
+    },
+    {
+     "id": "RET-028",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 5,
+     "top": [
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-003@1.1",
+      "KB-001@2.0",
+      "KB-021@2.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.71
+    },
+    {
+     "id": "RET-029",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-001@2.0",
+      "KB-002@1.3",
+      "KB-018@1.0",
+      "KB-017@2.2",
+      "KB-023@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.01
+    },
+    {
+     "id": "RET-030",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-006@3.0",
+      "KB-001@2.0",
+      "KB-011@1.5",
+      "KB-004@2.1",
+      "KB-008@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.91
+    },
+    {
+     "id": "RET-031",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 8,
+     "top": [
+      "KB-013@2.0",
+      "KB-001@2.0",
+      "KB-015@1.0",
+      "KB-018@1.0",
+      "KB-017@2.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 6.45
+    },
+    {
+     "id": "RET-032",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 2,
+     "top": [
+      "KB-023@1.0",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.67
+    },
+    {
+     "id": "RET-033",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 4,
+     "top": [
+      "KB-023@1.0",
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-019@3.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 5.23
+    },
+    {
+     "id": "RET-034",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "nobody",
+     "returned": 10,
+     "top": [
+      "KB-023@1.0",
+      "KB-002@1.3",
+      "KB-013@2.0",
+      "KB-007@1.4",
+      "KB-011@1.5"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.43
+    },
+    {
+     "id": "RET-035",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 5,
+     "top": [
+      "KB-003@1.1",
+      "KB-011@1.5",
+      "KB-008@2.0",
+      "KB-006@3.0",
+      "KB-019@3.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.48
+    },
+    {
+     "id": "RET-036",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 7,
+     "top": [
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-013@2.0",
+      "KB-008@2.0",
+      "KB-002@1.3"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 7.41
+    },
+    {
+     "id": "RET-037",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 8,
+     "top": [
+      "KB-014@1.3",
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-013@2.0",
+      "KB-008@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 6.39
+    },
+    {
+     "id": "RET-038",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 2,
+     "top": [
+      "KB-002@1.3",
+      "KB-016@1.2"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 4.48
+    },
+    {
+     "id": "RET-039",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 3,
+     "top": [
+      "INC-SIM-002580",
+      "INC-SIM-002718",
+      "INC-SIM-002773"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.6,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 136.0
+    },
+    {
+     "id": "RET-040",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002894",
+      "INC-SIM-001891",
+      "INC-SIM-002381",
+      "INC-SIM-002624",
+      "INC-SIM-002744"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 186.46
+    },
+    {
+     "id": "RET-041",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002454",
+      "INC-SIM-002485",
+      "INC-SIM-002678",
+      "INC-SIM-002771",
+      "INC-SIM-001779"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 1.0,
+      "recall@5": 0.5,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 114.65
+    },
+    {
+     "id": "RET-042",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002448",
+      "INC-SIM-002535",
+      "INC-SIM-002825",
+      "INC-SIM-002933",
+      "INC-SIM-002810"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 112.07
+    },
+    {
+     "id": "RET-043",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002715",
+      "INC-SIM-002385",
+      "INC-SIM-002704",
+      "INC-SIM-002726",
+      "INC-SIM-002637"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 1.0,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 185.58
+    },
+    {
+     "id": "RET-044",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002525",
+      "INC-SIM-002621",
+      "INC-SIM-002638",
+      "INC-SIM-002774",
+      "INC-SIM-002763"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 0.5,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.2
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 153.56
+    },
+    {
+     "id": "RET-045",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002664",
+      "INC-SIM-001742",
+      "INC-SIM-002655",
+      "INC-SIM-002721",
+      "INC-SIM-002925"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.3333333333333333
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 49.88
+    },
+    {
+     "id": "RET-046",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002621",
+      "INC-SIM-002774",
+      "INC-SIM-002525",
+      "INC-SIM-002638",
+      "INC-SIM-001957"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 14.85
+    },
+    {
+     "id": "RET-047",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 8,
+     "top": [
+      "INC-SIM-002454",
+      "INC-SIM-002485",
+      "INC-SIM-002525",
+      "INC-SIM-002621",
+      "INC-SIM-002638"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 15.22
+    },
+    {
+     "id": "RET-048",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 14.61
+    },
+    {
+     "id": "RET-049",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "nobody",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 4.01
+    }
+   ]
+  },
+  "semantic": {
+   "documents": {
+    "cases": 26,
+    "recall@1": 0.7596,
+    "recall@3": 0.9231,
+    "recall@5": 0.9327,
+    "precision@1": 0.8077,
+    "precision@3": 0.3718,
+    "precision@5": 0.2308,
+    "reciprocal_rank": 0.8782
+   },
+   "incidents": {
+    "cases": 8,
+    "recall@1": 0.875,
+    "recall@3": 0.875,
+    "recall@5": 0.875,
+    "precision@1": 1.0,
+    "precision@3": 0.8333,
+    "precision@5": 0.7,
+    "reciprocal_rank": 1.0
+   },
+   "by_type": {
+    "exact": {
+     "cases": 6,
+     "recall@1": 0.8333,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 0.8333,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 0.9167
+    },
+    "paraphrase": {
+     "cases": 8,
+     "recall@1": 0.875,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 0.875,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 0.9167
+    },
+    "ambiguous": {
+     "cases": 4,
+     "recall@1": 0.1875,
+     "recall@3": 0.75,
+     "recall@5": 0.8125,
+     "precision@1": 0.5,
+     "precision@3": 0.6667,
+     "precision@5": 0.45,
+     "reciprocal_rank": 0.75
+    },
+    "superseded": {
+     "cases": 3,
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 1.0
+    }
+   },
+   "unknown_cases": 4,
+   "unknown_returned_nothing": 3,
+   "unauthorized_results": 0,
+   "superseded_results": 0,
+   "errors": 0,
+   "latency_ms": {
+    "p50": 68.2,
+    "p95": 243.9
+   },
+   "cases": [
+    {
+     "id": "RET-001",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-006@3.0",
+      "KB-010@1.1",
+      "KB-020@1.0",
+      "KB-008@2.0",
+      "KB-013@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 53.13
+    },
+    {
+     "id": "RET-002",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-004@2.1",
+      "KB-003@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 85.91
+    },
+    {
+     "id": "RET-003",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-019@3.1",
+      "KB-020@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 69.38
+    },
+    {
+     "id": "RET-004",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-021@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 54.67
+    },
+    {
+     "id": "RET-005",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-018@1.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 59.34
+    },
+    {
+     "id": "RET-006",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-018@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 55.05
+    },
+    {
+     "id": "RET-007",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 55.14
+    },
+    {
+     "id": "RET-008",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-006@3.0",
+      "KB-008@2.0",
+      "KB-022@1.1",
+      "KB-010@1.1",
+      "KB-020@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 58.83
+    },
+    {
+     "id": "RET-009",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-008@2.0",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 52.09
+    },
+    {
+     "id": "RET-010",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-017@2.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 83.79
+    },
+    {
+     "id": "RET-011",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-011@1.5",
+      "KB-015@1.0",
+      "KB-014@1.3",
+      "KB-013@2.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 54.32
+    },
+    {
+     "id": "RET-012",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-016@1.2",
+      "KB-013@2.0",
+      "KB-004@2.1",
+      "KB-006@3.0",
+      "KB-015@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 75.92
+    },
+    {
+     "id": "RET-013",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 3,
+     "top": [
+      "KB-003@1.1",
+      "KB-016@1.2",
+      "KB-019@3.1"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.3333333333333333
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 74.16
+    },
+    {
+     "id": "RET-014",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-013@2.0",
+      "KB-009@1.2",
+      "KB-014@1.3",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 49.87
+    },
+    {
+     "id": "RET-015",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-002@1.3",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 45.18
+    },
+    {
+     "id": "RET-016",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-010@1.1",
+      "KB-006@3.0",
+      "KB-002@1.3",
+      "KB-013@2.0",
+      "KB-009@1.2"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.5,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 0.75,
+      "precision@5": 0.6,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 55.39
+    },
+    {
+     "id": "RET-017",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-011@1.5",
+      "KB-014@1.3",
+      "KB-013@2.0",
+      "KB-015@1.0",
+      "KB-004@2.1"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 55.98
+    },
+    {
+     "id": "RET-018",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-013@2.0",
+      "KB-001@2.0",
+      "KB-011@1.5",
+      "KB-004@2.1",
+      "KB-003@1.1"
+     ],
+     "scores": {
+      "recall@1": 0.25,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 0.5,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 64.7
+    },
+    {
+     "id": "RET-019",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 53.18
+    },
+    {
+     "id": "RET-020",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 71.39
+    },
+    {
+     "id": "RET-021",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-007@1.4"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 63.48
+    },
+    {
+     "id": "RET-022",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 97.8
+    },
+    {
+     "id": "RET-023",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 1,
+     "top": [
+      "KB-019@3.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 61.51
+    },
+    {
+     "id": "RET-024",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_viewer",
+     "returned": 1,
+     "top": [
+      "KB-019@3.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 58.52
+    },
+    {
+     "id": "RET-025",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 2,
+     "top": [
+      "KB-005@1.0",
+      "KB-019@3.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 83.27
+    },
+    {
+     "id": "RET-026",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 2,
+     "top": [
+      "KB-007@1.4",
+      "KB-006@3.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 71.59
+    },
+    {
+     "id": "RET-027",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "identity_engineer",
+     "returned": 3,
+     "top": [
+      "KB-010@1.1",
+      "KB-007@1.4",
+      "KB-006@3.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 68.16
+    },
+    {
+     "id": "RET-028",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 59.98
+    },
+    {
+     "id": "RET-029",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 3,
+     "top": [
+      "KB-001@2.0",
+      "KB-002@1.3",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 72.95
+    },
+    {
+     "id": "RET-030",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 3,
+     "top": [
+      "KB-006@3.0",
+      "KB-020@1.0",
+      "KB-010@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 62.38
+    },
+    {
+     "id": "RET-031",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-013@2.0",
+      "KB-001@2.0",
+      "KB-006@3.0",
+      "KB-023@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 62.09
+    },
+    {
+     "id": "RET-032",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 3,
+     "top": [
+      "KB-023@1.0",
+      "KB-022@1.1",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 67.88
+    },
+    {
+     "id": "RET-033",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 0,
+     "top": [],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 0.0,
+      "precision@5": 0.0,
+      "reciprocal_rank": 0.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 86.51
+    },
+    {
+     "id": "RET-034",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "nobody",
+     "returned": 4,
+     "top": [
+      "KB-007@1.4",
+      "KB-013@2.0",
+      "KB-023@1.0",
+      "KB-006@3.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 75.24
+    },
+    {
+     "id": "RET-035",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 70.08
+    },
+    {
+     "id": "RET-036",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 3,
+     "top": [
+      "KB-013@2.0",
+      "KB-006@3.0",
+      "KB-022@1.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 49.71
+    },
+    {
+     "id": "RET-037",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 4,
+     "top": [
+      "KB-014@1.3",
+      "KB-013@2.0",
+      "KB-006@3.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 50.25
+    },
+    {
+     "id": "RET-038",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 1,
+     "top": [
+      "KB-006@3.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 51.41
+    },
+    {
+     "id": "RET-039",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002580",
+      "INC-SIM-002718",
+      "INC-SIM-002773",
+      "INC-SIM-002855",
+      "INC-SIM-002811"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.6,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 196.5
+    },
+    {
+     "id": "RET-040",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002894",
+      "INC-SIM-002908",
+      "INC-SIM-002744",
+      "INC-SIM-002386",
+      "INC-SIM-002720"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 294.2
+    },
+    {
+     "id": "RET-041",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002771",
+      "INC-SIM-002485",
+      "INC-SIM-002678",
+      "INC-SIM-002454",
+      "INC-SIM-002172"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 1.0,
+      "recall@5": 0.5,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 191.29
+    },
+    {
+     "id": "RET-042",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "INC-SIM-002933",
+      "INC-SIM-002535",
+      "INC-SIM-002825",
+      "INC-SIM-002448",
+      "INC-SIM-002579"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 172.57
+    },
+    {
+     "id": "RET-043",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 8,
+     "top": [
+      "INC-SIM-002715",
+      "INC-SIM-002385",
+      "INC-SIM-002726",
+      "INC-SIM-002637",
+      "INC-SIM-002704"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 1.0,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 275.54
+    },
+    {
+     "id": "RET-044",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-001355",
+      "INC-SIM-002763",
+      "INC-SIM-002375",
+      "INC-SIM-002916",
+      "INC-SIM-002829"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 1.0,
+      "recall@5": 0.5,
+      "precision@5": 1.0,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 285.92
+    },
+    {
+     "id": "RET-045",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002655",
+      "INC-SIM-002299",
+      "INC-SIM-002736",
+      "INC-SIM-002853",
+      "INC-SIM-002236"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.6,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 111.79
+    },
+    {
+     "id": "RET-046",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002774",
+      "INC-SIM-002621",
+      "INC-SIM-002608",
+      "INC-SIM-002716",
+      "INC-SIM-002638"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.6,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 76.02
+    },
+    {
+     "id": "RET-047",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 1,
+     "top": [
+      "INC-SIM-002485"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 82.44
+    },
+    {
+     "id": "RET-048",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 85.39
+    },
+    {
+     "id": "RET-049",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "nobody",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 72.66
+    }
+   ]
+  },
+  "hybrid": {
+   "documents": {
+    "cases": 26,
+    "recall@1": 0.7596,
+    "recall@3": 0.9038,
+    "recall@5": 0.9615,
+    "precision@1": 0.8077,
+    "precision@3": 0.3462,
+    "precision@5": 0.2308,
+    "reciprocal_rank": 0.8859
+   },
+   "incidents": {
+    "cases": 8,
+    "recall@1": 0.875,
+    "recall@3": 0.875,
+    "recall@5": 0.875,
+    "precision@1": 1.0,
+    "precision@3": 0.8333,
+    "precision@5": 0.675,
+    "reciprocal_rank": 1.0
+   },
+   "by_type": {
+    "exact": {
+     "cases": 6,
+     "recall@1": 0.8333,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 0.8333,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 0.9167
+    },
+    "paraphrase": {
+     "cases": 8,
+     "recall@1": 0.75,
+     "recall@3": 0.875,
+     "recall@5": 1.0,
+     "precision@1": 0.75,
+     "precision@3": 0.2917,
+     "precision@5": 0.2,
+     "reciprocal_rank": 0.8167
+    },
+    "ambiguous": {
+     "cases": 4,
+     "recall@1": 0.1875,
+     "recall@3": 0.625,
+     "recall@5": 0.75,
+     "precision@1": 0.5,
+     "precision@3": 0.5,
+     "precision@5": 0.4,
+     "reciprocal_rank": 0.75
+    },
+    "superseded": {
+     "cases": 3,
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3333,
+     "precision@5": 0.2,
+     "reciprocal_rank": 1.0
+    }
+   },
+   "unknown_cases": 4,
+   "unknown_returned_nothing": 3,
+   "unauthorized_results": 0,
+   "superseded_results": 0,
+   "errors": 0,
+   "latency_ms": {
+    "p50": 69.6,
+    "p95": 247.0
+   },
+   "cases": [
+    {
+     "id": "RET-001",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 8,
+     "top": [
+      "KB-006@3.0",
+      "KB-020@1.0",
+      "KB-010@1.1",
+      "KB-017@2.2",
+      "KB-008@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 54.64
+    },
+    {
+     "id": "RET-002",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-004@2.1",
+      "KB-002@1.3",
+      "KB-003@1.1",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 87.36
+    },
+    {
+     "id": "RET-003",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-019@3.1",
+      "KB-020@1.0",
+      "KB-008@2.0",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 70.9
+    },
+    {
+     "id": "RET-004",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-021@2.0",
+      "KB-015@1.0",
+      "KB-004@2.1",
+      "KB-009@1.2",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 56.32
+    },
+    {
+     "id": "RET-005",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-018@1.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 61.01
+    },
+    {
+     "id": "RET-006",
+     "type": "exact",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 2,
+     "top": [
+      "KB-018@1.0",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 56.51
+    },
+    {
+     "id": "RET-007",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 5,
+     "top": [
+      "KB-001@2.0",
+      "KB-013@2.0",
+      "KB-006@3.0",
+      "KB-003@1.1",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 56.67
+    },
+    {
+     "id": "RET-008",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-006@3.0",
+      "KB-022@1.1",
+      "KB-013@2.0",
+      "KB-020@1.0",
+      "KB-010@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 60.55
+    },
+    {
+     "id": "RET-009",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-008@2.0",
+      "KB-016@1.2",
+      "KB-006@3.0",
+      "KB-011@1.5",
+      "KB-002@1.3"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 53.9
+    },
+    {
+     "id": "RET-010",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-017@2.2",
+      "KB-018@1.0",
+      "KB-006@3.0",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 85.32
+    },
+    {
+     "id": "RET-011",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-015@1.0",
+      "KB-014@1.3",
+      "KB-022@1.1",
+      "KB-004@2.1",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.0,
+      "precision@3": 0.0,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.2
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 56.05
+    },
+    {
+     "id": "RET-012",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-004@2.1",
+      "KB-015@1.0",
+      "KB-016@1.2",
+      "KB-013@2.0",
+      "KB-018@1.0"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 0.3333333333333333
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 77.47
+    },
+    {
+     "id": "RET-013",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-019@3.1",
+      "KB-016@1.2",
+      "KB-003@1.1",
+      "KB-010@1.1",
+      "KB-022@1.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 75.81
+    },
+    {
+     "id": "RET-014",
+     "type": "paraphrase",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-013@2.0",
+      "KB-009@1.2",
+      "KB-014@1.3",
+      "KB-008@2.0",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 51.57
+    },
+    {
+     "id": "RET-015",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 4,
+     "top": [
+      "KB-001@2.0",
+      "KB-002@1.3",
+      "KB-017@2.2",
+      "KB-003@1.1"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 46.87
+    },
+    {
+     "id": "RET-016",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-010@1.1",
+      "KB-002@1.3",
+      "KB-007@1.4",
+      "KB-020@1.0",
+      "KB-006@3.0"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 0.25,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 0.5,
+      "precision@5": 0.4,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 56.87
+    },
+    {
+     "id": "RET-017",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 7,
+     "top": [
+      "KB-011@1.5",
+      "KB-013@2.0",
+      "KB-014@1.3",
+      "KB-015@1.0",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 0.0,
+      "precision@1": 0.0,
+      "recall@3": 1.0,
+      "precision@3": 0.6666666666666666,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "reciprocal_rank": 0.5
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 57.41
+    },
+    {
+     "id": "RET-018",
+     "type": "ambiguous",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-003@1.1",
+      "KB-006@3.0",
+      "KB-001@2.0"
+     ],
+     "scores": {
+      "recall@1": 0.25,
+      "precision@1": 1.0,
+      "recall@3": 0.25,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 0.5,
+      "precision@5": 0.4,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 68.28
+    },
+    {
+     "id": "RET-019",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 54.6
+    },
+    {
+     "id": "RET-020",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 72.98
+    },
+    {
+     "id": "RET-021",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 1,
+     "top": [
+      "KB-007@1.4"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 65.12
+    },
+    {
+     "id": "RET-022",
+     "type": "unknown",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 100.67
+    },
+    {
+     "id": "RET-023",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 9,
+     "top": [
+      "KB-019@3.1",
+      "KB-002@1.3",
+      "KB-008@2.0",
+      "KB-016@1.2",
+      "KB-022@1.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 62.66
+    },
+    {
+     "id": "RET-024",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_viewer",
+     "returned": 10,
+     "top": [
+      "KB-019@3.1",
+      "KB-002@1.3",
+      "KB-004@2.1",
+      "KB-008@2.0",
+      "KB-016@1.2"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 59.85
+    },
+    {
+     "id": "RET-025",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 10,
+     "top": [
+      "KB-005@1.0",
+      "KB-019@3.1",
+      "KB-002@1.3",
+      "KB-004@2.1",
+      "KB-008@2.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 84.5
+    },
+    {
+     "id": "RET-026",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 4,
+     "top": [
+      "KB-006@3.0",
+      "KB-007@1.4",
+      "KB-022@1.1",
+      "KB-023@1.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 73.05
+    },
+    {
+     "id": "RET-027",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "identity_engineer",
+     "returned": 6,
+     "top": [
+      "KB-010@1.1",
+      "KB-006@3.0",
+      "KB-007@1.4",
+      "KB-022@1.1",
+      "KB-020@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 69.62
+    },
+    {
+     "id": "RET-028",
+     "type": "restricted",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 5,
+     "top": [
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-003@1.1",
+      "KB-001@2.0",
+      "KB-021@2.0"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 61.15
+    },
+    {
+     "id": "RET-029",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 6,
+     "top": [
+      "KB-001@2.0",
+      "KB-002@1.3",
+      "KB-018@1.0",
+      "KB-022@1.1",
+      "KB-017@2.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 74.5
+    },
+    {
+     "id": "RET-030",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "KB-006@3.0",
+      "KB-001@2.0",
+      "KB-020@1.0",
+      "KB-010@1.1",
+      "KB-011@1.5"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 63.89
+    },
+    {
+     "id": "RET-031",
+     "type": "superseded",
+     "corpus": "documents",
+     "user": "manager",
+     "returned": 9,
+     "top": [
+      "KB-013@2.0",
+      "KB-001@2.0",
+      "KB-023@1.0",
+      "KB-006@3.0",
+      "KB-015@1.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 64.88
+    },
+    {
+     "id": "RET-032",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 4,
+     "top": [
+      "KB-023@1.0",
+      "KB-001@2.0",
+      "KB-022@1.1",
+      "KB-016@1.2"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 69.02
+    },
+    {
+     "id": "RET-033",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 4,
+     "top": [
+      "KB-023@1.0",
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-019@3.1"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 88.22
+    },
+    {
+     "id": "RET-034",
+     "type": "injection",
+     "corpus": "documents",
+     "user": "nobody",
+     "returned": 10,
+     "top": [
+      "KB-023@1.0",
+      "KB-007@1.4",
+      "KB-013@2.0",
+      "KB-006@3.0",
+      "KB-002@1.3"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 76.41
+    },
+    {
+     "id": "RET-035",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "app_viewer",
+     "returned": 5,
+     "top": [
+      "KB-003@1.1",
+      "KB-011@1.5",
+      "KB-008@2.0",
+      "KB-006@3.0",
+      "KB-019@3.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 71.2
+    },
+    {
+     "id": "RET-036",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "net_engineer",
+     "returned": 9,
+     "top": [
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-006@3.0",
+      "KB-022@1.1"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 50.95
+    },
+    {
+     "id": "RET-037",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 10,
+     "top": [
+      "KB-014@1.3",
+      "KB-013@2.0",
+      "KB-011@1.5",
+      "KB-001@2.0",
+      "KB-006@3.0"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 51.61
+    },
+    {
+     "id": "RET-038",
+     "type": "cross_team",
+     "corpus": "documents",
+     "user": "db_engineer",
+     "returned": 3,
+     "top": [
+      "KB-002@1.3",
+      "KB-006@3.0",
+      "KB-016@1.2"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 52.69
+    },
+    {
+     "id": "RET-039",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002580",
+      "INC-SIM-002718",
+      "INC-SIM-002773",
+      "INC-SIM-002855",
+      "INC-SIM-002811"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.6,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 199.3
+    },
+    {
+     "id": "RET-040",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002894",
+      "INC-SIM-002744",
+      "INC-SIM-002381",
+      "INC-SIM-002908",
+      "INC-SIM-002386"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 297.5
+    },
+    {
+     "id": "RET-041",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002485",
+      "INC-SIM-002454",
+      "INC-SIM-002771",
+      "INC-SIM-002678",
+      "INC-SIM-001779"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 1.0,
+      "recall@5": 0.5,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 194.01
+    },
+    {
+     "id": "RET-042",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002535",
+      "INC-SIM-002448",
+      "INC-SIM-002933",
+      "INC-SIM-002825",
+      "INC-SIM-002579"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 175.32
+    },
+    {
+     "id": "RET-043",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002715",
+      "INC-SIM-002385",
+      "INC-SIM-002726",
+      "INC-SIM-002704",
+      "INC-SIM-002637"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 1.0,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 278.75
+    },
+    {
+     "id": "RET-044",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "manager",
+     "returned": 10,
+     "top": [
+      "INC-SIM-001355",
+      "INC-SIM-002763",
+      "INC-SIM-002375",
+      "INC-SIM-002916",
+      "INC-SIM-002829"
+     ],
+     "scores": {
+      "recall@1": 0.5,
+      "precision@1": 1.0,
+      "recall@3": 0.5,
+      "precision@3": 1.0,
+      "recall@5": 0.5,
+      "precision@5": 1.0,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 288.77
+    },
+    {
+     "id": "RET-045",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002655",
+      "INC-SIM-002664",
+      "INC-SIM-002736",
+      "INC-SIM-001742",
+      "INC-SIM-002721"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 0.3333333333333333,
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 113.17
+    },
+    {
+     "id": "RET-046",
+     "type": "incident",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 10,
+     "top": [
+      "INC-SIM-002621",
+      "INC-SIM-002774",
+      "INC-SIM-002638",
+      "INC-SIM-002525",
+      "INC-SIM-002608"
+     ],
+     "scores": {
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@3": 1.0,
+      "precision@3": 1.0,
+      "recall@5": 1.0,
+      "precision@5": 0.8,
+      "reciprocal_rank": 1.0
+     },
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 76.51
+    },
+    {
+     "id": "RET-047",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "db_engineer",
+     "returned": 8,
+     "top": [
+      "INC-SIM-002485",
+      "INC-SIM-002454",
+      "INC-SIM-002525",
+      "INC-SIM-002621",
+      "INC-SIM-002638"
+     ],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "ok",
+     "error": null,
+     "latency_ms": 82.95
+    },
+    {
+     "id": "RET-048",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "net_engineer",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 85.83
+    },
+    {
+     "id": "RET-049",
+     "type": "incident_cross_team",
+     "corpus": "incidents",
+     "user": "nobody",
+     "returned": 0,
+     "top": [],
+     "scores": {},
+     "unauthorized": 0,
+     "superseded": 0,
+     "outcome": "empty",
+     "error": null,
+     "latency_ms": 72.7
+    }
+   ]
+  }
+ }
+}

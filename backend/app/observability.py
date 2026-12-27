@@ -16,6 +16,8 @@ REQUEST_HEADER = "X-Request-ID"
 CORRELATION_HEADER = "X-Correlation-ID"
 _SAFE_ID = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 
+_RECORD_ID = re.compile(r"(INC-SIM-\d+)|(KB-\d+(?:@[\d.]+)?)", re.IGNORECASE)
+
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
 
@@ -23,6 +25,11 @@ correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", defaul
 def clean_id(value: str | None) -> str | None:
     """Accept a caller's ID only if it cannot forge log content."""
     return value if value and _SAFE_ID.match(value) else None
+
+
+def safe_path(path: str) -> str:
+    """Logs may leave the machine, so incident numbers and document keys are masked."""
+    return _RECORD_ID.sub(lambda m: "{incident}" if m.group(1) else "{document}", path)
 
 
 def new_id() -> str:

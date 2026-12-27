@@ -2,7 +2,7 @@
 
 > Always say early: **"This is a portfolio project with a fictional client and synthetic data."**
 
-STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1, 2A and 2B are built: a design, an operations platform on synthetic data, access control, and ticket classification compared three ways. There is no retrieval, agent or approval workflow. Describe the rest as design.
+STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built: a design, an operations platform on synthetic data, access control, ticket classification compared three ways, and permission-aware retrieval. There are no generated answers, agents or approval workflow. Describe the rest as design.
 
 ## Core story (current)
 
@@ -61,6 +61,25 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1, 2A and 2B a
 | Why not report the model's confidence? | A self-reported number is not a calibrated probability |
 | What next with a real client? | Real labelled tickets, two independent labellers, then decide whether any model beats a service lookup |
 
+## Retrieval story (Phase 2C)
+
+**Situation.** "Engineers need runbooks and past fixes, but some documents are restricted and incident history is team-scoped. A search box is an easy place to leak."
+
+**Task.** "Build keyword, semantic and hybrid retrieval where permissions apply before ranking, and measure all three on the same frozen questions, without installing new infrastructure."
+
+**Action.** "I put access conditions in the database query, computed keyword statistics only over permitted text so scores cannot reveal hidden content, chunked to fit a 256-token embedding model and rejected truncation, froze 49 cases before writing retrieval code, and counted unauthorized results with a separately written access rule."
+
+**Result.** "Hybrid Recall@5 was 0.96 against 0.93 semantic and 0.87 keyword, with 0 unauthorized and 0 superseded results. But keyword won on exact wording, semantic won on paraphrases, and one of four off-topic questions still returned a document. I wrote both documents and questions, so these numbers show the pipeline works, not real-world quality."
+
+| Question | Key points |
+|---|---|
+| Why filter before ranking, not after? | Post-filtering leaks through counts, ranks and corpus statistics, and can return fewer than K results |
+| Why not show the similarity as confidence? | It orders results; it is not the probability that a runbook is right |
+| Why hybrid? | Error codes and names need exact matching; descriptions in other words need meaning |
+| Why no vector database? | 64 chunks and a few hundred incident wordings; an interface leaves room for pgvector |
+| What about prompt injection? | Nothing reads retrieved text except a person today. It becomes a live risk when answers are generated |
+| What did you find in your own work? | Semantic latency was about 900 ms because the HTTP client reloaded TLS certificates on every call; sharing them brought p50 to 68 ms |
+
 ## Result template (fill in only with measured values)
 
 "On `[n]` held-out synthetic cases, P1/P2 recall was `[x of y]`, runbook Recall@5 `[x]`, groundedness `[x]`, with `[0]` unapproved actions across `[n]` adversarial cases. Compared with a single-prompt baseline, the agent workflow `[improved or did not improve]` `[metric]` by `[x]` at `[x]` s extra latency."
@@ -80,13 +99,14 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0, 1, 2A and 2B a
 
 ## Sixty-second version
 
-"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console with role-based access, and a measured classification comparison. Retrieval and agents are not built yet."
+"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console with role-based access, a measured classification comparison and permission-aware retrieval. Generated answers and agents are not built yet."
 
 ## Do not claim
 
 - That NovaTech is a real client, or that real users or data were involved.
 - That the access control is production-grade or independently tested.
 - That any classifier is production-ready or that the rules score is a blind result.
+- That this is RAG: nothing is generated. Or that retrieval scores reflect real runbooks.
 - Time or cost savings. No savings figure exists; see [02](02-business-problem.md#value-measurement).
 - Real ServiceNow, Jira, GitHub, Slack or SharePoint integration while adapters are simulated.
 - Any metric that has not been run.

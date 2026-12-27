@@ -22,7 +22,7 @@ flowchart LR
 | 1 Operations platform and data (**built**) | Database schema and migrations, generator for 3,000 synthetic incidents, read-only API, six screens, request and correlation IDs, start script | App starts with one script; data regenerates from a seed; tests and browser checks pass | FR-01, FR-19, TR-01 to TR-03 |
 | 2A Access control (**built**) | Local accounts, Argon2id, JWT and revocable sessions, four roles, team-scoped data, rate limiting, user administration, security audit | Role, cross-team and aggregate tests pass; browser checks pass for each role | FR-13, FR-22, FR-23, NFR-05, NFR-07, TR-11 |
 | 2B Classification (**built and approved; not for production**) | Rule-based, TF-IDF and local model classification, frozen 50-case suite, evaluation runner, classification page, prediction telemetry | Measured and reported, including missed targets: Q-01, Q-10, Q-11, M-01 | FR-02, FR-03, FR-24 to FR-26, TR-07, TR-12 |
-| 2C Retrieval | CI, redaction, ingestion, manual incident entry, retrieval evaluation cases, hybrid search for tickets and runbooks with permission filtering | Q-04, Q-05 measured; G-02, G-04 pass | FR-04, FR-05, NFR-06, NFR-07, TR-09 |
+| 2C Retrieval (**built and approved**) | Knowledge base of fictional documents, keyword, semantic and hybrid search over documents and resolved incidents with permission filtering, frozen 49-case suite, retrieval metrics page | Q-04, Q-05 measured; G-02 passes on synthetic cases | FR-04, FR-05, FR-27 to FR-29, NFR-07 |
 | 3 Agent workflow | LangGraph graph, triage, log analyst, resolution, verifier, read-only MCP servers, streaming UI, baselines | Q-01 to Q-12 measured against baselines | FR-02, FR-03, FR-06 to FR-08, FR-14, FR-16 |
 | 4 Approvals and actions | Policy service, approval UI, executor, simulated writes, audit log | G-01, G-03, G-05 pass; tamper and replay tests pass | FR-09 to FR-11, FR-20, FR-21, NFR-08, NFR-14 |
 | 5 Evaluation and observability | Expand toward 250 evaluation cases, CI quality gate, OpenTelemetry, telemetry outbox, feedback capture | All metrics reported; regression gate active | FR-12, FR-17, TR-10, TR-12 |
@@ -31,6 +31,10 @@ flowchart LR
 | 8 Real integrations | Real authorized adapters (vendor sandbox first), optional Bedrock | Authorization obtained; onboarding checklist complete; paid resources separately approved | Conditional |
 
 **Phase 1 scope change (approved review instruction).** Phase 1 delivered an operations platform. Login and roles, manual incident entry, CI and the evaluation cases moved to Phase 2; Redis to Phase 3 and Docker to Phase 6.
+
+**Phase 2C scope (review instruction).** Phase 2C was limited to retrieval. CI moved to Phase 5, and redaction and manual incident entry to Phase 3. PostgreSQL and pgvector are still not installed, so retrieval runs on SQLite behind a repository interface.
+
+**Condition on Phase 3 (Phase 2C approval).** Redaction and sensitive-data validation must be addressed before any LLM-generated answer is introduced.
 
 **Phase 2 split (approved review instruction).** Phase 2 is delivered as 2A (authentication and access control), 2B (classification and model evaluation, added by review instruction) and 2C (retrieval). Incident data is still read-only; the only writes are sessions, audit records and user administration.
 
@@ -53,7 +57,7 @@ One P2 application error: ingest → triage → find a similar ticket and runboo
 | R-07 | Library and protocol changes (LangGraph, MCP, OpenTelemetry GenAI conventions) | Medium | Medium | Pin versions; isolate behind interfaces |
 | R-08 | Engineers over-trust or ignore recommendations | Medium | High | Evidence-first UI; feedback review |
 | R-09 | Poor real ticket quality limits retrieval value | High | Medium | Data quality assessment before any pilot |
-| R-10 | PostgreSQL, Redis and Docker are not installed, so the target data layer is untested | High | High | Phase 1 uses a SQLite fallback; approve a PostgreSQL install before Phase 2C, which needs pgvector |
+| R-10 | PostgreSQL, Redis and Docker are not installed, so the target data layer is untested | High | High | Phase 1 uses a SQLite fallback; Phase 2C used SQLite vectors behind an interface; approve a PostgreSQL install before pgvector is built |
 
 ## Phase 0 review decisions
 

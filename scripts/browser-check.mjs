@@ -62,7 +62,7 @@ async function startApp() {
   for (const port of [API_PORT, WEB_PORT]) {
     if (await fetch(`http://127.0.0.1:${port}`).then(() => true, () => false)) throw new Error(`Port ${port} is already in use.`)
   }
-  for (const module of [['alembic', 'upgrade', 'head'], ['app.seed'], ['app.seed_users'], ['app.ml.train']]) {
+  for (const module of [['alembic', 'upgrade', 'head'], ['app.seed'], ['app.seed_users'], ['app.ml.train'], ['app.knowledge.index']]) {
     const result = spawnSync(python, ['-m', ...module], { cwd: join(root, 'backend'), env, encoding: 'utf8' })
     if (result.status !== 0) throw new Error(`${module.join(' ')} failed: ${result.stderr}`)
   }
@@ -159,6 +159,13 @@ try {
   const signIn = async (username) => { await waitFor('Local development accounts only'); await submitSignIn(username, passwords[username]); return waitFor('Sign out') }
   const signOut = async () => { await click('.account button', 'Sign out'); return waitFor('You have signed out') }
   const storage = () => run('JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage), document.cookie])')
+  const columns = () => run(`[...document.querySelectorAll('section[aria-label$=" results"] ol, section[aria-label$=" results"] > p:not(.panel-note)')].length`)
+  const titles = () => run(`[...document.querySelectorAll('.results .result-title a')].map((a) => a.getAttribute('href')).join(' ')`)
+  const searchFor = async (words) => {
+    await run(`(() => { const el = document.querySelector('form.classify input[type=search]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(words)}); el.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await click('form.classify button', 'Search')
+    return waitFor('Scores order the results')
+  }
 
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
   await size(1366, 900)
@@ -172,7 +179,7 @@ try {
 
   // --- incident manager
   check('manager signs in and returns to the requested page', (await signIn('manager')) && (await waitFor('3,000 results')))
-  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Classification|Service catalog|SLA dashboard|Support teams', await nav())
+  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Classification|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('tokens are not in web storage or readable cookies', (await storage()) === '[[],[],""]', await storage())
   const cookies = (await send('Network.getAllCookies')).result.cookies
   check('refresh cookie is HttpOnly and SameSite strict', cookies.length === 1 && cookies[0].httpOnly && cookies[0].sameSite === 'Strict' && cookies[0].path === '/api/v1/auth')
@@ -212,6 +219,31 @@ try {
   await run(`(() => { const s = document.querySelector('.levels select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, s.options[1].value); s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
   check('existing incident is classified with a priority from its record', (await classify()) && (await waitFor('(incident record)')) && (await waitFor('not used as input')))
   await shot('classification-incident')
+  // --- knowledge base (manager)
+  check('knowledge base lists documents', (await go('/knowledge', 'Only documents you are allowed to read')) && (await waitFor('Restricted')) && (await text()).includes('22 documents shown'), await text())
+  await shot('knowledge-documents')
+  await click('.filters label.check', 'Show superseded versions')
+  check('superseded versions are hidden until asked for, then labelled', await waitFor('25 documents shown'))
+  check('old version warns and links to the current one', (await go('/knowledge/documents/KB-001@1.0', 'This version has been superseded')) && (await waitFor('Open the current version')))
+  check('document preview shows its metadata', (await go('/knowledge/documents/KB-001@2.0', 'Owning team')) && (await text()).includes('Fictional NovaTech runbook library'))
+  await shot('knowledge-document')
+  await go('/knowledge?tab=search', 'Search method')
+  await click('form.classify label', 'Compare all three')
+  check('three methods are compared side by side', (await searchFor('VPN keeps disconnecting')) && (await run(`document.querySelectorAll('section[aria-label$=" results"]').length`)) === 3 && (await columns()) >= 2)
+  check('scores are not presented as confidence', (await text()).includes('not the probability that a result is correct'))
+  check(process.env.REAL_LLM ? 'semantic search answers' : 'semantic search failure is reported and keyword search still works',
+    process.env.REAL_LLM ? (await text()).includes('Similarity 0.') : (await waitFor('Semantic search is not available')) && (await text()).includes('Keyword results only') && (await titles()).includes('KB-001'), await text())
+  await shot('knowledge-compare')
+  await go('/knowledge?tab=performance', 'frozen cases')
+  check('retrieval metrics are shown with case details', (await waitFor('Unauthorized results')) && (await waitFor('Hybrid search by case')))
+  await shot('knowledge-performance')
+  await go('/incidents', 'results')
+  await click('td.title-cell a', 'INC-SIM')
+  await waitFor('Find similar resolved incidents')
+  await click('a', 'Find similar resolved incidents')
+  check('similar incidents are shown apart from the current one', (await waitFor('Current incident:')) && (await waitFor('Historical evidence: resolved incidents')))
+  await shot('knowledge-similar')
+
   check('manager is denied user management', await go('/admin/users', 'Access denied'))
   await shot('access-denied')
   check('manager signs out', await signOut())
@@ -229,6 +261,10 @@ try {
   check('engineer: cannot classify another team\'s incident', (await engineer('/classification/predict', 'POST', { incident_number: foreign })).status === 404)
   check('engineer: another team\'s incident is not found', await go(`/incidents/${foreign}`, 'could not be loaded'))
   check('engineer: service figures outside the team are restricted', (await go('/services', 'Customer CRM')) && (await text()).includes('Restricted'))
+  check('engineer: sees own restricted documents only', (await go('/knowledge', 'Only documents you are allowed to read')) && (await text()).includes('KB-015') && !(await text()).includes('KB-005'))
+  check('engineer: another team\'s restricted document is not found', await go('/knowledge/documents/KB-005@1.0', 'could not be loaded'))
+  check('engineer: cannot search from another team\'s incident', (await engineer('/knowledge/search', 'POST', { incident_number: foreign, corpus: 'incidents' })).status === 404)
+  check('engineer: metrics have no case details', (await go('/knowledge?tab=performance', 'frozen cases')) && !(await text()).includes('Hybrid search by case'))
   check('engineer is denied the security audit', await go('/admin/audit', 'Access denied'))
 
   // A revoked session: the administrator disables and re-enables the account.
@@ -242,8 +278,12 @@ try {
 
   // --- viewer
   check('viewer signs in', await signIn('viewer'))
-  check('viewer navigation', (await nav()) === 'Executive dashboard|Incident explorer|Service catalog|SLA dashboard|Support teams', await nav())
+  check('viewer navigation', (await nav()) === 'Executive dashboard|Incident explorer|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('viewer is denied classification', await go('/classification', 'Access denied'))
+  check('viewer: no restricted documents listed', (await go('/knowledge', 'Only documents you are allowed to read')) && !(await text()).includes('Restricted') && !(await text()).includes('KB-015'))
+  await go('/knowledge?tab=search', 'Search method')
+  await searchFor('database point in time recovery backup restore')
+  check('viewer: search does not reveal restricted documents', !(await titles()).includes('KB-015') && !(await text()).toLowerCase().includes('point-in-time recovery'), await text())
   check('viewer dashboard has no engineer workload', (await go('/', 'SLA compliance by support team')) && !(await text()).includes('Engineer workload') && (await text()).includes('limited to: Application Support'))
   await shot('viewer-dashboard')
   await go('/incidents', 'results')
@@ -258,6 +298,7 @@ try {
   check('administrator navigation', (await nav()) === 'Service catalog|User management|Security audit', await nav())
   check('administrator starts on user management', (await go('/', 'User management')) && (await waitFor('engineer')))
   check('administrator is denied incident pages', await go('/incidents', 'Access denied'))
+  check('administrator is denied the knowledge base', await go('/knowledge', 'Access denied'))
   const name = `ui-check-${randomBytes(3).toString('hex')}`
   const temporary = randomBytes(18).toString('base64url')
   await go('/admin/users', 'User management')
@@ -304,6 +345,15 @@ try {
   await go('/classification', 'Confusion matrices')
   check('narrow classification page has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
   await shot('classification-narrow')
+  for (const [path, needle] of [['/knowledge', 'Only documents you are allowed to read'], ['/knowledge/documents/KB-001@2.0', 'Owning team'], ['/knowledge?tab=performance', 'Unknown topics']]) {
+    await go(path, needle)
+    check(`narrow ${path} has no horizontal overflow`, (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
+  }
+  await go('/knowledge?tab=search', 'Search method')
+  await click('form.classify label', 'Compare all three')
+  await searchFor('VPN keeps disconnecting')
+  check('narrow search results have no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
+  await shot('knowledge-narrow')
 
   check('no uncaught browser errors', exceptions.length === 0, JSON.stringify(exceptions))
 

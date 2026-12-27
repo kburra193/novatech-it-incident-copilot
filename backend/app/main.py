@@ -17,6 +17,7 @@ from app.auth_api import router as auth_router
 from app.classification_api import router as classification_router
 from app.config import REPO_ROOT, Settings, get_settings
 from app.db import make_engine
+from app.knowledge_api import router as knowledge_router
 from app.ml import model as ml_model
 
 _CODES = {
@@ -74,7 +75,7 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
             "request completed",
             extra={"fields": {
                 "http.request.method": request.method,
-                "url.path": request.url.path,
+                "url.path": obs.safe_path(request.url.path),
                 "http.response.status_code": response.status_code,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 1),
                 **getattr(request.state, "log_fields", {}),
@@ -104,4 +105,5 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
     app.include_router(auth_router)
     app.include_router(admin_router)
     app.include_router(classification_router)
+    app.include_router(knowledge_router)
     return app
