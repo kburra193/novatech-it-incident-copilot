@@ -1,15 +1,15 @@
-"""Read-only HTTP API. There is no authentication yet, so there are no write routes."""
+"""Operational data API. Read-only; every data route needs a permission and is team scoped."""
 
-from collections.abc import Iterator
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi import APIRouter, HTTPException, Path, Query, Request
 from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import queries, schemas
+from app import audit, permissions, queries, schemas
+from app.authz import Authenticated, Db, Principal, require
 from app.models import (
     ACTIVE_STATUSES,
     Category,
@@ -26,19 +26,18 @@ from app.models import (
 
 router = APIRouter(prefix="/api/v1")
 
+IncidentReader = Annotated[Principal, require(permissions.INCIDENTS_READ)]
+DashboardReader = Annotated[Principal, require(permissions.DASHBOARD_READ)]
+SlaReader = Annotated[Principal, require(permissions.SLA_READ)]
+TeamReader = Annotated[Principal, require(permissions.TEAMS_READ)]
+ServiceReader = Annotated[Principal, require(permissions.SERVICES_READ)]
+EngineerReader = Annotated[Principal, require(permissions.ENGINEERS_READ)]
+
 Order = Literal["asc", "desc"]
 PageNumber = Annotated[int, Query(ge=1, le=10_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 Search = Annotated[str | None, Query(max_length=100)]
 Id = Annotated[int | None, Query(ge=1)]
-
-
-def get_db(request: Request) -> Iterator[Session]:
-    with request.app.state.sessions() as session:
-        yield session
-
-
-Db = Annotated[Session, Depends(get_db)]
 
 
 def _contains(column, term: str):
@@ -79,34 +78,39 @@ def ready(request: Request) -> dict:
 
 
 @router.get("/meta", response_model=schemas.Meta)
-def meta(db: Db):
+def meta(principal: Authenticated, db: Db):
     info = queries.dataset_info(db)
     backend = db.get_bind().dialect.name
 
-    def refs(model):
-        return [{"id": r.id, "name": r.name} for r in db.scalars(select(model).order_by(model.name))]
+    def refs(model, *conditions):
+        rows = db.scalars(select(model).where(*conditions).order_by(model.name))
+        return [{"id": r.id, "name": r.name} for r in rows]
+
+    visible = db.scalar(select(func.count()).select_from(Incident).where(principal.incidents()))
 
     return {
         "dataset": {
             "synthetic": True, "as_of": info.as_of, "seed": info.seed,
-            "generator_version": info.generator_version, "incident_count": info.incident_count,
+            "generator_version": info.generator_version,
+            "incident_count": visible if principal.can(permissions.INCIDENTS_READ) else 0,
         },
         "database_backend": backend,
         "database_is_fallback": backend == "sqlite",
         "integration_mode": "simulated",
         "categories": refs(Category),
         "services": refs(Service),
-        "teams": refs(Team),
+        "teams": refs(Team, principal.within(Team.id)),
     }
 
 
 @router.get("/dashboard", response_model=schemas.Dashboard)
-def dashboard(db: Db):
-    return queries.dashboard(db)
+def dashboard(principal: DashboardReader, db: Db):
+    return queries.dashboard(db, principal)
 
 
 @router.get("/incidents", response_model=schemas.Page[schemas.IncidentSummary])
 def list_incidents(
+    principal: IncidentReader,
     db: Db,
     q: Search = None,
     status: Annotated[list[schemas.Status] | None, Query()] = None,
@@ -126,7 +130,7 @@ def list_incidents(
     if opened_from and opened_to and opened_from > opened_to:
         raise HTTPException(422, detail="opened_from must not be after opened_to")
     as_of = queries.dataset_info(db).as_of
-    statement = queries.incident_select(as_of)
+    statement = queries.incident_select(principal, as_of)
     if q and q.strip():
         statement = statement.where(
             or_(_contains(Incident.number, q.strip()), _contains(Incident.title, q.strip()))
@@ -186,10 +190,21 @@ def list_incidents(
 
 
 @router.get("/incidents/{number}", response_model=schemas.IncidentDetail)
-def get_incident(db: Db, number: Annotated[str, Path(pattern=r"^INC-SIM-\d{6}$")]):
+def get_incident(
+    request: Request,
+    principal: IncidentReader,
+    db: Db,
+    number: Annotated[str, Path(pattern=r"^INC-SIM-\d{6}$")],
+):
     as_of = queries.dataset_info(db).as_of
-    row = db.execute(queries.incident_select(as_of).where(Incident.number == number)).first()
+    row = db.execute(queries.incident_select(principal, as_of).where(Incident.number == number)).first()
     if row is None:
+        # Same answer whether the incident is missing or belongs to another team.
+        if db.scalar(select(Incident.id).where(Incident.number == number)):
+            audit.record(
+                request, "access.denied", "denied", actor=principal.user,
+                reason="outside_team_scope", target=f"incident:{number}",
+            )
         raise HTTPException(404, detail=f"Incident {number} not found")
     incident = row.Incident
     requester, office = db.execute(
@@ -206,7 +221,10 @@ def get_incident(db: Db, number: Annotated[str, Path(pattern=r"^INC-SIM-\d{6}$")
     )
     related = db.scalars(
         select(Incident)
-        .where(or_(Incident.id == incident.duplicate_of_id, Incident.duplicate_of_id == incident.id))
+        .where(
+            principal.incidents(),
+            or_(Incident.id == incident.duplicate_of_id, Incident.duplicate_of_id == incident.id),
+        )
         .order_by(Incident.id)
     )
     return {
@@ -218,9 +236,11 @@ def get_incident(db: Db, number: Annotated[str, Path(pattern=r"^INC-SIM-\d{6}$")
         "initial_category": db.get_one(Category, incident.initial_category_id).name,
         "service_id": incident.service_id,
         "service_tier": db.get_one(Service, incident.service_id).tier,
-        "requester": requester.full_name,
-        "requester_department": requester.department,
-        "requester_office": office,
+        **(
+            {"requester": requester.full_name, "requester_department": requester.department, "requester_office": office}
+            if principal.can(permissions.REQUESTER_READ)
+            else {"requester": None, "requester_department": None, "requester_office": None}
+        ),
         "assigned_at": incident.assigned_at,
         "first_responded_at": incident.first_responded_at,
         "closed_at": incident.closed_at,
@@ -243,23 +263,35 @@ def get_incident(db: Db, number: Annotated[str, Path(pattern=r"^INC-SIM-\d{6}$")
     }
 
 
-def _service_rows(db: Session, services) -> list[dict]:
+def _service_rows(db: Session, principal: Principal, services) -> list[dict]:
     as_of = queries.dataset_info(db).as_of
-    totals = dict(db.execute(select(Incident.service_id, func.count()).group_by(Incident.service_id)).all())
+    mine = principal.incidents()
+    totals = dict(
+        db.execute(select(Incident.service_id, func.count()).where(mine).group_by(Incident.service_id)).all()
+    )
     active = dict(
         db.execute(
             select(Incident.service_id, func.count())
-            .where(Incident.status.in_(ACTIVE_STATUSES))
+            .where(mine, Incident.status.in_(ACTIVE_STATUSES))
             .group_by(Incident.service_id)
         ).all()
     )
-    sla = queries.grouped_compliance(db, queries.resolution_state(as_of), Incident.service_id)
+    sla = queries.grouped_compliance(db, principal, queries.resolution_state(as_of), Incident.service_id)
+
+    def figures(service) -> dict:
+        # None means "not yours to see", which is different from zero.
+        if not (principal.can(permissions.INCIDENTS_READ) and principal.sees_team(service.team_id)):
+            return {"total_incidents": None, "active_incidents": None, "resolution_sla": None}
+        return {
+            "total_incidents": totals.get(service.id, 0),
+            "active_incidents": active.get(service.id, 0),
+            "resolution_sla": sla.get(service.id, queries.compliance({})),
+        }
+
     return [
         {
             "id": s.id, "name": s.name, "kind": s.kind, "tier": s.tier,
-            "category": s.category.name, "team": s.team.name,
-            "total_incidents": totals.get(s.id, 0), "active_incidents": active.get(s.id, 0),
-            "resolution_sla": sla.get(s.id, queries.compliance({})),
+            "category": s.category.name, "team": s.team.name, **figures(s),
         }
         for s in services
     ]
@@ -267,6 +299,7 @@ def _service_rows(db: Session, services) -> list[dict]:
 
 @router.get("/services", response_model=schemas.Page[schemas.ServiceSummary])
 def list_services(
+    principal: ServiceReader,
     db: Db,
     q: Search = None,
     tier: Annotated[int | None, Query(ge=1, le=3)] = None,
@@ -286,14 +319,15 @@ def list_services(
         statement = statement.where(Service.kind == kind)
     if team_id:
         statement = statement.where(Service.team_id == team_id)
-    rows = _service_rows(db, db.scalars(statement.order_by(Service.name)).all())
-    rows.sort(key=lambda r: r[sort], reverse=order == "desc")  # the catalogue is small
+    rows = _service_rows(db, principal, db.scalars(statement.order_by(Service.name)).all())
+    # The catalogue is small. Hidden figures sort as lowest, so order reveals nothing.
+    rows.sort(key=lambda r: -1 if r[sort] is None else r[sort], reverse=order == "desc")
     start = (page - 1) * page_size
     return {"items": rows[start : start + page_size], "total": len(rows), "page": page, "page_size": page_size}
 
 
 @router.get("/services/{service_id}", response_model=schemas.ServiceDetail)
-def get_service(db: Db, service_id: Annotated[int, Path(ge=1)]):
+def get_service(principal: ServiceReader, db: Db, service_id: Annotated[int, Path(ge=1)]):
     service = db.get(Service, service_id)
     if service is None:
         raise HTTPException(404, detail="Service not found")
@@ -305,7 +339,7 @@ def get_service(db: Db, service_id: Annotated[int, Path(ge=1)]):
         return [{"id": i, "name": n} for i, n in rows]
 
     return {
-        **_service_rows(db, [service])[0],
+        **_service_rows(db, principal, [service])[0],
         "depends_on": linked(
             ServiceDependency.depends_on_id == Service.id, ServiceDependency.service_id == service_id
         ),
@@ -316,20 +350,20 @@ def get_service(db: Db, service_id: Annotated[int, Path(ge=1)]):
 
 
 @router.get("/sla", response_model=schemas.SlaReport)
-def sla_report(db: Db):
+def sla_report(principal: SlaReader, db: Db):
     as_of = queries.dataset_info(db).as_of
     response_state = queries.response_state(as_of)
     resolution_state = queries.resolution_state(as_of)
-    response = queries.grouped_compliance(db, response_state, Incident.priority)
-    resolution = queries.grouped_compliance(db, resolution_state, Incident.priority)
+    response = queries.grouped_compliance(db, principal, response_state, Incident.priority)
+    resolution = queries.grouped_compliance(db, principal, resolution_state, Incident.priority)
     month = func.substr(cast(func.date(Incident.opened_at), String), 1, 7)
-    month_response = queries.grouped_compliance(db, response_state, month)
-    month_resolution = queries.grouped_compliance(db, resolution_state, month)
+    month_response = queries.grouped_compliance(db, principal, response_state, month)
+    month_resolution = queries.grouped_compliance(db, principal, resolution_state, month)
     empty = queries.compliance({})
     return {
         "as_of": as_of,
-        "response": queries.grouped_compliance(db, response_state).get(None, empty),
-        "resolution": queries.grouped_compliance(db, resolution_state).get(None, empty),
+        "response": queries.grouped_compliance(db, principal, response_state).get(None, empty),
+        "resolution": queries.grouped_compliance(db, principal, resolution_state).get(None, empty),
         "by_priority": [
             {
                 "priority": p.priority, "response_minutes": p.response_minutes,
@@ -339,29 +373,31 @@ def sla_report(db: Db):
             }
             for p in db.scalars(select(SlaPolicy).order_by(SlaPolicy.priority))
         ],
-        "by_team": queries.team_sla(db, as_of),
+        "by_team": queries.team_sla(db, principal, as_of),
         "by_month": [
             {"month": m, "response": month_response[m], "resolution": month_resolution[m]}
             for m in sorted(month_response)
         ],
         "active_breached": db.scalar(
             select(func.count()).select_from(Incident).where(
-                Incident.status.in_(ACTIVE_STATUSES), queries.breached_filter(as_of)
+                principal.incidents(), Incident.status.in_(ACTIVE_STATUSES), queries.breached_filter(as_of)
             )
         ),
     }
 
 
 @router.get("/teams", response_model=list[schemas.TeamSummary])
-def list_teams(db: Db):
+def list_teams(principal: TeamReader, db: Db):
     as_of = queries.dataset_info(db).as_of
     engineers = dict(db.execute(select(Engineer.team_id, func.count()).group_by(Engineer.team_id)).all())
     counts = {}
     for team_id, status, count in db.execute(
-        select(Incident.team_id, Incident.status, func.count()).group_by(Incident.team_id, Incident.status)
+        select(Incident.team_id, Incident.status, func.count())
+        .where(principal.incidents())
+        .group_by(Incident.team_id, Incident.status)
     ):
         counts.setdefault(team_id, {})[status] = count
-    sla = {row["team_id"]: row for row in queries.team_sla(db, as_of)}
+    sla = {row["team_id"]: row for row in queries.team_sla(db, principal, as_of)}
     return [
         {
             "id": t.id, "name": t.name, "description": t.description,
@@ -372,12 +408,13 @@ def list_teams(db: Db):
             "response_sla": sla[t.id]["response"],
             "resolution_sla": sla[t.id]["resolution"],
         }
-        for t in db.scalars(select(Team).order_by(Team.name))
+        for t in db.scalars(select(Team).where(principal.within(Team.id)).order_by(Team.name))
     ]
 
 
 @router.get("/engineers", response_model=schemas.Page[schemas.Workload])
 def list_engineers(
+    principal: EngineerReader,
     db: Db,
     q: Search = None,
     team_id: Id = None,
@@ -387,7 +424,7 @@ def list_engineers(
     page: PageNumber = 1,
     page_size: PageSize = 25,
 ):
-    statement = queries.engineer_workload_query()
+    statement = queries.engineer_workload_query(principal)
     if q and q.strip():
         statement = statement.where(_contains(Employee.full_name, q.strip()))
     if team_id:

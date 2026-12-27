@@ -8,19 +8,29 @@ from sqlalchemy import Engine, delete, func, insert, select, text
 from app.config import REPO_ROOT, get_settings
 from app.db import make_engine
 from app.generator import AS_OF, DEFAULT_SEED, GENERATOR_VERSION, generate, manifest
-from app.models import Base, DatasetInfo, Incident
+from app.models import Base, DatasetInfo, Incident, UserTeam
+
+# A reload replaces only these. Users, sessions and audit records are preserved.
+DATASET_TABLES = (
+    "offices", "teams", "employees", "engineers", "categories", "services", "service_dependencies",
+    "scenario_families", "sla_policies", "incidents", "incident_events", "dataset_info",
+)
 
 MANIFEST_PATH = REPO_ROOT / "data" / "manifest.json"
 
 
 def load(engine: Engine, dataset: dict, seed: int, reset: bool = False) -> bool:
     """Insert the dataset. Returns False if data already exists and reset is not set."""
-    tables = Base.metadata.sorted_tables
+    tables = [t for t in Base.metadata.sorted_tables if t.name in DATASET_TABLES]
     with engine.begin() as connection:
         if connection.scalar(select(func.count()).select_from(Incident)):
             if not reset:
                 return False
+        memberships = []
         if reset:
+            # Team scopes point at dataset teams: set them aside and restore them afterwards.
+            memberships = [dict(row._mapping) for row in connection.execute(select(UserTeam.__table__))]
+            connection.execute(delete(UserTeam))
             connection.execute(Incident.__table__.update().values(duplicate_of_id=None))
             for table in reversed(tables):
                 connection.execute(delete(table))
@@ -28,6 +38,9 @@ def load(engine: Engine, dataset: dict, seed: int, reset: bool = False) -> bool:
             rows = dataset.get(table.name)
             if rows:
                 connection.execute(insert(table), rows)
+        team_ids = {team["id"] for team in dataset["teams"]}
+        if kept := [m for m in memberships if m["team_id"] in team_ids]:
+            connection.execute(insert(UserTeam), kept)
         info = manifest(dataset, seed)
         connection.execute(
             insert(DatasetInfo),

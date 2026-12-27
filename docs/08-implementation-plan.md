@@ -5,8 +5,9 @@
 ```mermaid
 flowchart LR
     P0["0 Design"] --> P1["1 Foundation and data"]
-    P1 --> P2["2 Retrieval"]
-    P2 --> P3["3 Agent workflow"]
+    P1 --> P2A["2A Access control"]
+    P2A --> P2B["2B Retrieval"]
+    P2B --> P3["3 Agent workflow"]
     P3 --> P4["4 Approvals and actions"]
     P4 --> P5["5 Evaluation and observability"]
     P5 --> P6["6 Hardening and demo"]
@@ -18,7 +19,8 @@ flowchart LR
 |---|---|---|---|
 | 0 Design | These documents | Reviewer approval | All, defined |
 | 1 Operations platform and data (**built**) | Database schema and migrations, generator for 3,000 synthetic incidents, read-only API, six screens, request and correlation IDs, start script | App starts with one script; data regenerates from a seed; tests and browser checks pass | FR-01, FR-19, TR-01 to TR-03 |
-| 2 Access and retrieval | Local accounts, JWT and RBAC, CI, first 50 evaluation cases, redaction, ingestion, hybrid search for tickets and runbooks with permission filtering | Role tests pass; Q-04, Q-05 measured; G-02, G-04 pass | FR-04, FR-05, FR-13, NFR-06, NFR-07, TR-09, TR-11, TR-12 |
+| 2A Access control (**built**) | Local accounts, Argon2id, JWT and revocable sessions, four roles, team-scoped data, rate limiting, user administration, security audit | Role, cross-team and aggregate tests pass; browser checks pass for each role | FR-13, FR-22, FR-23, NFR-05, NFR-07, TR-11 |
+| 2B Retrieval | CI, first 50 evaluation cases, redaction, ingestion, manual incident entry, hybrid search for tickets and runbooks with permission filtering | Q-04, Q-05 measured; G-02, G-04 pass | FR-04, FR-05, NFR-06, NFR-07, TR-09, TR-12 |
 | 3 Agent workflow | LangGraph graph, triage, log analyst, resolution, verifier, read-only MCP servers, streaming UI, baselines | Q-01 to Q-12 measured against baselines | FR-02, FR-03, FR-06 to FR-08, FR-14, FR-16 |
 | 4 Approvals and actions | Policy service, approval UI, executor, simulated writes, audit log | G-01, G-03, G-05 pass; tamper and replay tests pass | FR-09 to FR-11, FR-20, FR-21, NFR-08, NFR-14 |
 | 5 Evaluation and observability | Expand toward 250 evaluation cases, CI quality gate, OpenTelemetry, telemetry outbox, feedback capture | All metrics reported; regression gate active | FR-12, FR-17, TR-10, TR-12 |
@@ -26,7 +28,9 @@ flowchart LR
 | 7 AgentOps integration | Export to the separate platform, prompt registry client, contract tests | Traces visible in the platform; copilot works with platform offline | BR-06, FR-18 |
 | 8 Real integrations | Real authorized adapters (vendor sandbox first), optional Bedrock | Authorization obtained; onboarding checklist complete; paid resources separately approved | Conditional |
 
-**Phase 1 scope change (approved review instruction).** Phase 1 delivered an operations platform. Login and roles, manual incident entry, CI and the evaluation cases moved to Phase 2; Redis to Phase 3 and Docker to Phase 6. Until login exists the API is read-only and local.
+**Phase 1 scope change (approved review instruction).** Phase 1 delivered an operations platform. Login and roles, manual incident entry, CI and the evaluation cases moved to Phase 2; Redis to Phase 3 and Docker to Phase 6.
+
+**Phase 2 split (approved review instruction).** Phase 2 is delivered as 2A (authentication and access control) and 2B (retrieval). Incident data is still read-only; the only writes are sessions, audit records and user administration.
 
 Full requirement mapping is in [traceability](04-requirements.md#traceability). Authentication, redaction, evaluation and tracing start early on purpose: they are expensive to add later.
 
@@ -47,7 +51,7 @@ One P2 application error: ingest → triage → find a similar ticket and runboo
 | R-07 | Library and protocol changes (LangGraph, MCP, OpenTelemetry GenAI conventions) | Medium | Medium | Pin versions; isolate behind interfaces |
 | R-08 | Engineers over-trust or ignore recommendations | Medium | High | Evidence-first UI; feedback review |
 | R-09 | Poor real ticket quality limits retrieval value | High | Medium | Data quality assessment before any pilot |
-| R-10 | PostgreSQL, Redis and Docker are not installed, so the target data layer is untested | High | High | Phase 1 uses a SQLite fallback; approve a PostgreSQL install before Phase 2 |
+| R-10 | PostgreSQL, Redis and Docker are not installed, so the target data layer is untested | High | High | Phase 1 uses a SQLite fallback; approve a PostgreSQL install before Phase 2B, which needs pgvector |
 
 ## Phase 0 review decisions
 

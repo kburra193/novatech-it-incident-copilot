@@ -51,7 +51,7 @@ export default function IncidentDetail() {
                   <div><dt>Impact and urgency</dt><dd>{i.impact} impact, {i.urgency} urgency</dd></div>
                   <div><dt>Support team</dt><dd>{i.team}</dd></div>
                   <div><dt>Assignee</dt><dd>{i.assignee ?? 'Unassigned'}</dd></div>
-                  <div><dt>Requester</dt><dd>{i.requester}, {i.requester_department}, {i.requester_office}</dd></div>
+                  <div><dt>Requester</dt><dd>{i.requester ? `${i.requester}, ${i.requester_department}, ${i.requester_office}` : 'Not shown for your role'}</dd></div>
                   <div><dt>Elapsed resolution time</dt><dd>{i.resolved_at ? formatMinutes(i.elapsed_resolution_minutes) : 'Unresolved'}</dd></div>
                   <div><dt>Hands-on handling time (synthetic)</dt><dd>{i.resolved_at ? formatMinutes(i.active_handling_minutes) : 'Unresolved'}</dd></div>
                 </dl>

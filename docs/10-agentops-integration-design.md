@@ -41,6 +41,14 @@ Only the groundwork exists. There is no OpenTelemetry export, trace, run record,
 | Log-only attributes | `novatech.request.id`, `novatech.correlation.id`: additive, and not yet part of the trace schema |
 | Privacy | Query strings and bodies are not logged |
 
+## Added in Phase 2A
+
+| Item | Behaviour |
+|---|---|
+| `novatech.user.id_hash`, `novatech.user.role` | On request logs for signed-in users. The hash is keyed with the local signing secret, so it changes if the secret does |
+| `event.name`, `event.outcome`, `event.reason` | Log attributes for security events: additive, and not part of the trace schema |
+| Audit records | Kept in the local database with usernames. They are **not** exported; telemetry is not the audit record |
+
 ## Trace model
 
 ```mermaid

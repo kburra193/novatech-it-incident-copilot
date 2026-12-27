@@ -4,17 +4,65 @@
 
 ## Implemented so far
 
-Phase 1 only. No agents, retrieval, MCP, models, write paths or authentication exist yet.
+Phases 1 and 2A. No agents, retrieval, MCP, models or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records and user administration.
 
 ```mermaid
 flowchart LR
-    B["Browser: React app on 5174"] -- "read-only /api proxy" --> API["FastAPI on 8001"]
-    API --> ORM["SQLAlchemy"]
+    B["Browser: React app on 5174"] -- "/api proxy" --> API["FastAPI on 8001"]
+    API --> AUTHN["Token and session check"]
+    AUTHN --> AUTHZ["Permission and team scope"]
+    AUTHZ --> ORM["SQLAlchemy"]
     ORM --> DB[("SQLite fallback; PostgreSQL is the target")]
     GEN["Seeded generator"] --> DB
     ALEM["Alembic migrations"] --> DB
+    API --> AUD[("Audit events")]
     API --> LOG["JSON logs with request and correlation IDs"]
 ```
+
+### Sign-in and sessions
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as API
+    participant D as Database
+    B->>A: Sign in with username and password
+    A->>D: Check rate limit, verify Argon2id hash, create session
+    A-->>B: Access token in body, refresh token in HttpOnly cookie
+    B->>A: Request with bearer token
+    A->>D: Re-read session, user, role and teams
+    A-->>B: Data limited to permissions and teams
+    B->>A: Refresh when the access token expires
+    A->>D: Rotate the refresh token, each usable once
+    A-->>B: New access token and cookie
+```
+
+| Item | Implementation |
+|---|---|
+| Passwords | Argon2id (argon2-cffi); 12 to 128 characters, not containing the username |
+| Access token | JWT, HS256, 10 minutes; held only in browser memory; carries user and session IDs, **no role** |
+| Refresh token | Random and opaque; only its SHA-256 hash is stored; rotated on every use; reuse revokes the session |
+| Cookie | `HttpOnly`, `SameSite=Strict`, path `/api/v1/auth`, removed when the browser closes; not `Secure` on local HTTP |
+| Session limits | 30 minutes idle, 8 hours absolute |
+| Revocation | Logout, disabling, role or team change and password reset end sessions immediately |
+| Cross-site requests | Sign-in, refresh and logout require a custom header; no CORS is allowed |
+| Guessing | 5 failures per account or 20 per client address in 15 minutes; one message for every failure |
+| Signing key | `JWT_SECRET` from the environment, at least 32 characters; the API will not start without it |
+
+### Authorization
+
+- Each data route declares the permission it needs; a test fails if a route outside sign-in and health answers without a token.
+- Team scope is a database condition inside every query, so totals, charts, filters and SLA figures cannot include other teams. A test deletes all other teams' incidents and confirms the engineer's responses do not change.
+- An incident outside the user's scope returns the same response as one that does not exist.
+- The service catalog is visible to all roles, but incident figures are withheld outside the user's scope.
+
+### Audit records
+
+Stored in `audit_events` with time, actor, outcome, reason, target, request ID and correlation ID: sign-in success and failure, logout, refused refresh, denied access, and user creation, change and password reset. Passwords and tokens are never passed to the audit code. Administrators read it in the app.
+
+### Not provided
+
+Authentication is for local development only. There is **no TLS, no SSO, no MFA and no independent security review**. These are required before any deployment.
 
 ## Current-state systems
 
@@ -198,7 +246,7 @@ flowchart LR
 ### Authentication (initial)
 - Local development accounts; passwords stored only as Argon2id hashes; no default or committed passwords.
 - Short-lived signed JWT access tokens; rotating, revocable refresh tokens; signing key supplied by environment.
-- Roles are checked server-side, and re-read from the database at approval and execution time rather than trusted from the token.
+- Roles are checked server-side and re-read from the database on every request (built), and will be re-checked at approval and execution time.
 - External single sign-on is a future enhancement behind the same authorization layer.
 
 ### Threats and controls

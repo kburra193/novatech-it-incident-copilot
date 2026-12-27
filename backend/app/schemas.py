@@ -98,7 +98,7 @@ class Dashboard(BaseModel):
     by_service: list[Count]
     by_status: list[Count]
     team_sla: list[TeamCompliance]
-    engineer_workload: list[Workload]
+    engineer_workload: list[Workload] | None  # None when the role may not see it
 
 
 class IncidentSummary(BaseModel):
@@ -140,9 +140,9 @@ class IncidentDetail(IncidentSummary):
     initial_category: str
     service_id: int
     service_tier: int
-    requester: str
-    requester_department: str
-    requester_office: str
+    requester: str | None
+    requester_department: str | None
+    requester_office: str | None
     assigned_at: datetime | None
     first_responded_at: datetime | None
     closed_at: datetime | None
@@ -162,9 +162,9 @@ class ServiceSummary(BaseModel):
     tier: int
     category: str
     team: str
-    total_incidents: int
-    active_incidents: int
-    resolution_sla: Compliance
+    total_incidents: int | None  # None: outside the caller's team scope
+    active_incidents: int | None
+    resolution_sla: Compliance | None
 
 
 class ServiceDetail(ServiceSummary):

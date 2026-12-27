@@ -1,5 +1,6 @@
 # Starts the API (127.0.0.1:8001) and the web app (127.0.0.1:5174). Ctrl+C stops both.
-# First run creates the virtual environment, installs dependencies and loads synthetic data.
+# First run creates the virtual environment, installs dependencies, loads synthetic data, writes a
+# random JWT_SECRET to .env and creates development users with random passwords.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\python.exe'
@@ -13,15 +14,17 @@ foreach ($port in 8001, 5174) {
 }
 if (-not (Test-Path $python)) {
     py -3.12 -m venv (Join-Path $root '.venv'); Assert-Ok 'Creating the virtual environment'
-    & $python -m pip install -q -r (Join-Path $root 'backend\requirements-dev.txt'); Assert-Ok 'pip install'
 }
+& $python -m pip install -q --disable-pip-version-check -r (Join-Path $root 'backend\requirements-dev.txt'); Assert-Ok 'pip install'
 if (-not (Test-Path (Join-Path $root 'frontend\node_modules'))) {
     npm --prefix (Join-Path $root 'frontend') ci --no-audit --no-fund; Assert-Ok 'npm ci'
 }
 
 Set-Location (Join-Path $root 'backend')
+& $python -m app.init_env; Assert-Ok 'Creating the signing secret'
 & $python -m alembic upgrade head; Assert-Ok 'Database migration'
 & $python -m app.seed; Assert-Ok 'Seeding'
+& $python -m app.seed_users; Assert-Ok 'Creating development users'
 
 $api = Start-Process $python -ArgumentList '-m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log' -NoNewWindow -PassThru
 try {

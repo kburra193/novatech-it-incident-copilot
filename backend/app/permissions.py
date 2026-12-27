@@ -1,0 +1,12 @@
+"""Permission names used by the API. The role mapping itself lives in the database."""
+
+INCIDENTS_READ = "incidents.read"
+DASHBOARD_READ = "dashboard.read"
+SLA_READ = "sla.read"
+TEAMS_READ = "teams.read"
+SERVICES_READ = "services.read"
+ENGINEERS_READ = "engineers.read"
+REQUESTER_READ = "incidents.read_requester"
+ALL_TEAMS = "scope.all_teams"
+USERS_MANAGE = "users.manage"
+AUDIT_READ = "audit.read"

@@ -11,11 +11,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __version__, observability as obs
+from app.admin_api import router as admin_router
 from app.api import router
-from app.config import REPO_ROOT, get_settings
+from app.auth_api import router as auth_router
+from app.config import REPO_ROOT, Settings, get_settings
 from app.db import make_engine
 
-_CODES = {404: "not_found", 405: "method_not_allowed", 422: "invalid_request"}
+_CODES = {
+    401: "unauthenticated", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
+    409: "conflict", 422: "invalid_request", 429: "rate_limited",
+}
 
 
 def error_response(status: int, code: str, message: str, details=None) -> JSONResponse:
@@ -25,16 +30,18 @@ def error_response(status: int, code: str, message: str, details=None) -> JSONRe
     return JSONResponse({"error": body}, status_code=status)
 
 
-def create_app(database_url: str | None = None) -> FastAPI:
-    settings = get_settings()
+def create_app(database_url: str | None = None, settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    settings.signing_key()  # refuse to start without a real secret
     logger = obs.configure_logging(settings.log_level, settings.app_env)
     engine = make_engine(database_url or settings.database_url)
 
     app = FastAPI(
         title="NovaTech IT Operations API",
         version=__version__,
-        description="Fictional client, synthetic data, read-only. No authentication yet: local use only.",
+        description="Fictional client, synthetic data. Local development only.",
     )
+    app.state.settings = settings
     app.state.engine = engine
     app.state.sessions = sessionmaker(engine)
     app.state.schema_head = ScriptDirectory.from_config(
@@ -56,6 +63,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         response.headers[obs.REQUEST_HEADER] = request_id
         response.headers[obs.CORRELATION_HEADER] = correlation_id
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
         # The query string is left out on purpose: search text may be sensitive.
         logger.log(
             logging.ERROR if response.status_code >= 500 else logging.INFO,
@@ -65,15 +73,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "url.path": request.url.path,
                 "http.response.status_code": response.status_code,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                **getattr(request.state, "log_fields", {}),
             }},
         )
         return response
 
-    # Without authentication, reject foreign Host headers (DNS rebinding).
+    # Reject foreign Host headers (DNS rebinding).
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_request, exc: RequestValidationError):
+        # Only location and message: submitted values (which may be passwords) are never echoed.
         details = [{"field": ".".join(str(p) for p in e["loc"]), "problem": e["msg"]} for e in exc.errors()]
         return error_response(422, "invalid_request", "Check the request parameters.", details)
 
@@ -82,7 +92,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
         if isinstance(exc.detail, dict):
             extra = {k: v for k, v in exc.detail.items() if k != "code"}
             return error_response(exc.status_code, exc.detail["code"], "Service is not ready.", extra)
-        return error_response(exc.status_code, _CODES.get(exc.status_code, "error"), str(exc.detail))
+        response = error_response(exc.status_code, _CODES.get(exc.status_code, "error"), str(exc.detail))
+        response.headers.update(exc.headers or {})
+        return response
 
     app.include_router(router)
+    app.include_router(auth_router)
+    app.include_router(admin_router)
     return app

@@ -1,0 +1,8 @@
+{
+  "users": [
+    { "username": "admin", "full_name": "Ada Administrator", "role": "administrator", "teams": [] },
+    { "username": "manager", "full_name": "Morgan Manager", "role": "incident_manager", "teams": [] },
+    { "username": "engineer", "full_name": "Eli Engineer", "role": "it_engineer", "teams": ["Database Operations"] },
+    { "username": "viewer", "full_name": "Val Viewer", "role": "viewer", "teams": ["Application Support"] }
+  ]
+}

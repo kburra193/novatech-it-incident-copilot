@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { query, useApi } from '../api'
+import { useSession } from '../auth'
 import { Async, Empty, PageHeader, Pager, SortHeader } from '../components'
 import { compliancePercent } from '../format'
 import type { Page, TeamSummary, Workload } from '../types'
 
 export default function Teams() {
+  const showEngineers = useSession().can('engineers.read')
   const [params, setParams] = useSearchParams()
   const teamId = params.get('team') ?? ''
   const [sorting, setSorting] = useState({ sort: 'active', order: 'desc' })
   const [page, setPage] = useState(1)
   const teams = useApi<TeamSummary[]>('/teams')
-  const engineers = useApi<Page<Workload>>(`/engineers${query({ team_id: teamId, ...sorting, page, page_size: 20 })}`)
+  const engineers = useApi<Page<Workload>>(showEngineers ? `/engineers${query({ team_id: teamId, ...sorting, page, page_size: 20 })}` : null)
 
   const choose = (id: string) => { setPage(1); setParams(id ? { team: id } : {}) }
   const onSort = (sort: string) => { setPage(1); setSorting((s) => ({ sort, order: s.sort === sort && s.order === 'desc' ? 'asc' : 'desc' })) }
@@ -39,7 +41,7 @@ export default function Teams() {
           </div>
         )}
       </Async>
-      <section className="panel">
+      {showEngineers && <section className="panel">
         <div className="panel-head">
           <h2>{name ? `Engineers in ${name}` : 'All engineers'}</h2>
           {teamId && <button type="button" className="link-button" onClick={() => choose('')}>Show all teams</button>}
@@ -64,7 +66,7 @@ export default function Teams() {
             </>
           )}
         </Async>
-      </section>
+      </section>}
     </>
   )
 }

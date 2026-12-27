@@ -44,7 +44,7 @@ export interface Dashboard {
   by_service: Count[]
   by_status: Count[]
   team_sla: TeamCompliance[]
-  engineer_workload: Workload[]
+  engineer_workload: Workload[] | null
 }
 
 export interface IncidentSummary {
@@ -72,9 +72,9 @@ export interface IncidentDetail extends IncidentSummary {
   initial_category: string
   service_id: number
   service_tier: number
-  requester: string
-  requester_department: string
-  requester_office: string
+  requester: string | null
+  requester_department: string | null
+  requester_office: string | null
   assigned_at: string | null
   first_responded_at: string | null
   closed_at: string | null
@@ -94,9 +94,9 @@ export interface ServiceSummary {
   tier: number
   category: string
   team: string
-  total_incidents: number
-  active_incidents: number
-  resolution_sla: Compliance
+  total_incidents: number | null // null: outside your team access
+  active_incidents: number | null
+  resolution_sla: Compliance | null
 }
 export interface ServiceDetail extends ServiceSummary { depends_on: Ref[]; used_by: Ref[] }
 

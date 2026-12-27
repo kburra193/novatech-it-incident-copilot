@@ -13,7 +13,9 @@ from app.main import create_app
 from app.db import make_engine
 from app.seed import load
 from app.sla import sla_status
-from tests.conftest import make_incident, migrated, small_dataset
+from app import security
+from app.config import get_settings
+from tests.conftest import add_users, make_incident, migrated, sign_in, small_dataset
 
 
 def get(client, url, **params):
@@ -105,7 +107,9 @@ def test_kpis_on_a_hand_calculated_dataset(tmp_path, dataset):
     engine = make_engine(url)
     load(engine, small_dataset(dataset, incidents), DEFAULT_SEED)
     engine.dispose()
+    add_users(url)
     with TestClient(create_app(url)) as small:
+        sign_in(small, "manager")
         kpis = get(small, "/dashboard")["kpis"]
     assert kpis["total_incidents"] == 3
     assert (kpis["open_incidents"], kpis["backlog"], kpis["resolved_incidents"]) == (1, 1, 2)
@@ -121,7 +125,9 @@ def test_empty_database_gives_empty_values_not_errors(tmp_path, dataset):
     engine = make_engine(url)
     load(engine, small_dataset(dataset, []), DEFAULT_SEED)
     engine.dispose()
+    add_users(url)
     with TestClient(create_app(url)) as empty:
+        sign_in(empty, "manager")
         body = get(empty, "/dashboard")
         assert body["kpis"]["total_incidents"] == 0
         assert body["kpis"]["avg_elapsed_resolution_minutes"] is None
@@ -244,8 +250,10 @@ def test_not_found(client, url):
     assert response.json()["error"]["code"] == "not_found"
 
 
-def test_api_is_read_only(client):
-    assert {m for path in client.app.openapi()["paths"].values() for m in path} == {"get"}
+def test_operational_data_is_read_only(client):
+    paths = client.app.openapi()["paths"]
+    data = {p: ops for p, ops in paths.items() if not p.startswith(("/api/v1/auth/", "/api/v1/admin/"))}
+    assert {method for ops in data.values() for method in ops} == {"get"}
     assert client.post("/api/v1/incidents", json={}).status_code == 405
 
 
@@ -266,8 +274,9 @@ def test_health_and_readiness(client, tmp_path):
 
 def test_unhandled_errors_hide_internals(tmp_path):
     url = f"sqlite:///{(tmp_path / 'broken.db').as_posix()}"
+    token = security.create_access_token(get_settings(), 1, "no-such-session")
     with TestClient(create_app(url)) as broken:  # no tables: queries fail
-        response = broken.get("/api/v1/dashboard")
+        response = broken.get("/api/v1/dashboard", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "internal_error"
     assert "sqlite" not in response.text.lower() and "Traceback" not in response.text

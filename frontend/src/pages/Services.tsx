@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { query, useApi } from '../api'
+import { useSession } from '../auth'
 import { Async, Empty, PageHeader, SortHeader } from '../components'
 import { compliancePercent } from '../format'
 import type { Meta, Page, ServiceDetail, ServiceSummary } from '../types'
 
 export default function Services({ meta }: { meta?: Meta }) {
+  const canRead = useSession().can('incidents.read')
   const [filters, setFilters] = useState({ q: '', tier: '', team_id: '' })
   const [sorting, setSorting] = useState({ sort: 'name', order: 'asc' })
   const [params, setParams] = useSearchParams()
@@ -45,12 +47,12 @@ export default function Services({ meta }: { meta?: Meta }) {
                   <h2>{s.name}</h2>
                   <button type="button" className="link-button" onClick={() => setParams({})}>Close</button>
                 </div>
-                <p className="muted">Tier {s.tier} {s.kind}, owned by {s.team}. {s.active_incidents} active of {s.total_incidents} incidents.</p>
+                <p className="muted">Tier {s.tier} {s.kind}, owned by {s.team}. {s.total_incidents === null ? 'Incident figures are outside your access.' : `${s.active_incidents} active of ${s.total_incidents} incidents.`}</p>
                 <dl className="facts">
                   <div><dt>Depends on</dt><dd className="chips">{links(s.depends_on)}</dd></div>
                   <div><dt>Used by</dt><dd className="chips">{links(s.used_by)}</dd></div>
                 </dl>
-                <p><Link to={`/incidents?service_id=${s.id}`}>View incidents for {s.name}</Link></p>
+                {canRead && s.total_incidents !== null && <p><Link to={`/incidents?service_id=${s.id}`}>View incidents for {s.name}</Link></p>}
               </>
             )}
           </Async>
@@ -78,9 +80,9 @@ export default function Services({ meta }: { meta?: Meta }) {
                     <td>{s.tier}</td>
                     <td>{s.category}</td>
                     <td>{s.team}</td>
-                    <td>{s.active_incidents}</td>
-                    <td>{s.total_incidents}</td>
-                    <td>{compliancePercent(s.resolution_sla)}</td>
+                    <td>{s.active_incidents ?? 'Restricted'}</td>
+                    <td>{s.total_incidents ?? 'Restricted'}</td>
+                    <td>{s.resolution_sla ? compliancePercent(s.resolution_sla) : 'Restricted'}</td>
                   </tr>
                 ))}
               </tbody>

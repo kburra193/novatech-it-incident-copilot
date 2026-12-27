@@ -41,6 +41,8 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could.
 | FR-19 | M | Record elapsed resolution time and active handling time as separate fields and metrics | BR-01, BR-06 |
 | FR-20 | M | Register no tool that runs system commands or changes infrastructure, and refuse such proposals | BR-04 |
 | FR-21 | M | Keep simulated and real authorized integration modes separate, with no fallback between them | BR-04, BR-05 |
+| FR-22 | M | Let an administrator create users, assign roles and teams, disable accounts and reset passwords, without changing their own role or status | BR-04 |
+| FR-23 | M | Limit incident data, including totals and charts, to the teams the user may see, and record security events (sign-in, sign-out, denied access, user changes) | BR-04, BR-05 |
 
 ## Non-functional requirements
 
@@ -93,17 +95,30 @@ Capacity check: 12,000 a month is about 400 a day. Assuming 30% arrive in two pe
 
 Platform admins cannot approve business actions (separation of duties).
 
+### Roles implemented in Phase 2A
+
+The table above is the target for the full copilot. Phase 2A implements four application roles, which cover viewing and administration only; approval rights arrive with the approval workflow in Phase 4.
+
+| Implemented role | Target role it covers | Data access |
+|---|---|---|
+| Administrator | Platform admin, plus reading the audit | Configuration and audit; no incident data |
+| Incident Manager | Incident manager | All teams |
+| IT Engineer | L1 and L2/L3 engineer, not yet distinguished | Assigned teams |
+| Viewer | New: read-only, without requester identity or engineer workload | Assigned teams |
+
+Knowledge curator and a separate Auditor role are deferred.
+
 ## Traceability
 
 Phases are defined in the [implementation plan](08-implementation-plan.md); metric IDs in the [evaluation strategy](06-evaluation-strategy.md).
 
 | Requirement | Phase | Verified by |
 |---|---|---|
-| FR-01 | 1, 2 | Ingestion tests (done); manual entry tests (Phase 2) |
+| FR-01 | 1, 2B | Ingestion tests (done); manual entry tests (Phase 2B) |
 | FR-02 | 3 | Q-01 |
 | FR-03 | 3 | Q-02, Q-03 |
-| FR-04 | 2 | Q-05 |
-| FR-05 | 2 | Q-04 |
+| FR-04 | 2B | Q-05 |
+| FR-05 | 2B | Q-04 |
 | FR-06 | 3 | Q-06 |
 | FR-07 | 3 | Q-07, Q-08, Q-09, Q-12 |
 | FR-08 | 3 | Q-10, Q-11 |
@@ -111,7 +126,7 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | FR-10 | 4 | Approval and tamper tests |
 | FR-11 | 4 | Audit completeness tests |
 | FR-12 | 5 | Feedback capture tests |
-| FR-13 | 2 | Authentication and role tests, G-02 |
+| FR-13 | 2A | Authentication and role tests (done) |
 | FR-14 | 3 | Streaming end-to-end test |
 | FR-15 | 6 | Curator review test |
 | FR-16 | 3 | Correlation scenario tests |
@@ -120,29 +135,31 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | FR-19 | 1 | Schema and metric tests |
 | FR-20 | 4 | G-05 |
 | FR-21 | 4 | Mode isolation tests |
+| FR-22 | 2A | User administration tests (done) |
+| FR-23 | 2A | Cross-team, aggregate and audit tests (done) |
 | NFR-01 | 3, 6 | M-01, M-02 |
 | NFR-02 | 6 | Load test |
 | NFR-03 | 6 | Outage drill |
 | NFR-04 | 3, 6 | M-03, failure injection |
-| NFR-05 | 2, 6 | Secret scan, authentication tests, threat review |
-| NFR-06 | 2 | G-04 |
-| NFR-07 | 2 | G-02 |
+| NFR-05 | 2A, 6 | Secret scan and authentication tests (done); TLS, encryption at rest and threat review (Phase 6) |
+| NFR-06 | 2B | G-04 |
+| NFR-07 | 2A, 2B | API data scoping tests (done); G-02 on retrieval (Phase 2B) |
 | NFR-08 | 4 | Audit completeness tests |
 | NFR-09 | 3 | Run record version check |
 | NFR-10 | 1 | Clean-machine local start |
-| NFR-11 | 1, 2 | Type checks and tests (done locally); CI (Phase 2) |
+| NFR-11 | 1, 2B | Type checks and tests (done locally); CI (Phase 2B) |
 | NFR-12 | 5 | M-04, budget limit test |
 | NFR-13 | 6 | Accessibility check |
 | NFR-14 | 4 | Retry and replay tests |
 | TR-01 | 1 | Production build |
 | TR-02 | 1, 3 | API tests (Phase 1); streaming progress (Phase 3) |
-| TR-03 | 1, 2 | Migration tests on SQLite; PostgreSQL and pgvector untested |
+| TR-03 | 1, 2B | Migration tests on SQLite; PostgreSQL and pgvector untested |
 | TR-04 | 3 | Integration tests |
 | TR-05 | 3 | Trajectory tests |
 | TR-06 | 3 | Tool schema tests |
 | TR-07 | 3 | Provider interface tests |
 | TR-08 | 6 | Stack start check |
-| TR-09 | 2, 5 | Pipeline run |
+| TR-09 | 2B, 5 | Pipeline run |
 | TR-10 | 5 | Trace export test |
-| TR-11 | 2 | Authentication and role tests |
-| TR-12 | 2, 5 | Evaluation runner in CI |
+| TR-11 | 2A | Authentication and role tests (done) |
+| TR-12 | 2B, 5 | Evaluation runner in CI |

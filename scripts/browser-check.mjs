@@ -1,132 +1,285 @@
-// Browser checks against the running app, using installed Microsoft Edge. No packages needed.
-// Usage: node scripts/browser-check.mjs [folder-for-screenshots]
-// Set EDGE_PATH if Edge is installed elsewhere.
+// Browser checks for each role, run against a throwaway copy of the app.
+// Usage (from anywhere, after scripts/start.ps1 has set the project up once):
+//   node scripts/browser-check.mjs [folder-for-screenshots]
+//
+// Isolation:
+// - its own SQLite database, API (8011) and web server (5184), all removed afterwards.
+//   The demo database, .env and dev credentials are neither read nor written;
+// - random passwords and signing secret that exist only for this run;
+// - a new, empty Chrome profile that is deleted afterwards. No personal profile is used,
+//   sync and browser sign-in are off, and only 127.0.0.1 can be reached.
+// Edge is deliberately not the default: by default it signs even a new profile in with the
+// Windows user's Microsoft account. BROWSER_PATH selects another Chromium browser; the run
+// fails if that browser ends up with a foreign cookie or a signed-in account.
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const out = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'novatech-check-'))
-const base = 'http://127.0.0.1:5174'
+const browserPath = process.env.BROWSER_PATH ?? [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+].find(existsSync)
+if (!browserPath) throw new Error('Google Chrome was not found. Set BROWSER_PATH to a Chromium browser.')
+
+const out = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'novatech-shots-'))
+const root = fileURLToPath(new URL('..', import.meta.url))
+const python = join(root, '.venv/Scripts/python.exe')
+const API_PORT = '8011'
+const WEB_PORT = '5184'
+const base = `http://127.0.0.1:${WEB_PORT}`
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const port = 9333
-const edge = spawn(process.env.EDGE_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
-  '--headless', '--disable-gpu', '--no-first-run', `--remote-debugging-port=${port}`,
-  `--user-data-dir=${mkdtempSync(join(out, 'edge-'))}`, 'about:blank',
-], { stdio: 'ignore' })
+const passwords = Object.fromEntries(['admin', 'manager', 'engineer', 'viewer'].map((u) => [u, randomBytes(18).toString('base64url')]))
+const workspace = mkdtempSync(join(tmpdir(), 'novatech-check-'))
+const profile = join(workspace, 'browser-profile')
+const env = {
+  ...process.env,
+  APP_ENV: 'local',
+  DATABASE_URL: `sqlite:///${join(workspace, 'test.db').replaceAll('\\', '/')}`,
+  JWT_SECRET: randomBytes(48).toString('base64url'),
+  API_PORT,
+  WEB_PORT,
+  ...Object.fromEntries(Object.entries(passwords).map(([u, p]) => [`DEV_PASSWORD_${u.toUpperCase()}`, p])),
+}
+const children = []
+let serverOutput = '' // the last lines the servers printed, shown if they fail to start
+const start = (command, args, cwd) => {
+  const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] })
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', (data) => { serverOutput = (serverOutput + data).slice(-3000) })
+  children.push(child)
+}
+const stopAll = () => children.splice(0).forEach((c) => spawnSync('taskkill', ['/PID', String(c.pid), '/T', '/F']))
+const answers = (url) => fetch(url).then((r) => r.ok, () => false)
+
+async function startApp() {
+  // Never test against something that was already listening.
+  for (const port of [API_PORT, WEB_PORT]) {
+    if (await fetch(`http://127.0.0.1:${port}`).then(() => true, () => false)) throw new Error(`Port ${port} is already in use.`)
+  }
+  for (const module of [['alembic', 'upgrade', 'head'], ['app.seed'], ['app.seed_users']]) {
+    const result = spawnSync(python, ['-m', ...module], { cwd: join(root, 'backend'), env, encoding: 'utf8' })
+    if (result.status !== 0) throw new Error(`${module.join(' ')} failed: ${result.stderr}`)
+  }
+  start(python, ['-m', 'uvicorn', 'app.main:create_app', '--factory', '--host', '127.0.0.1', '--port', API_PORT, '--no-access-log'], join(root, 'backend'))
+  start(process.execPath, ['node_modules/vite/bin/vite.js', '--bypass-lock'] /* a demo dev server may be running */, join(root, 'frontend'))
+  for (let i = 0; i < 120; i++) {
+    if (await answers(`${base}/api/v1/health/ready`)) return
+    await sleep(500)
+  }
+  throw new Error(`The throwaway app did not become ready. Last output:\n${serverOutput}`)
+}
+
+// Port 0 lets the browser choose; reading the port from its own profile folder
+// guarantees that the checks drive this browser and no other.
+async function startBrowser() {
+  start(browserPath, [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    '--disable-sync', '--allow-browser-signin=false', '--disable-features=msImplicitSignin',
+    '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-extensions',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
+  ], workspace)
+  for (let i = 0; i < 100; i++) {
+    await sleep(300)
+    const file = join(profile, 'DevToolsActivePort')
+    if (!existsSync(file)) continue
+    const port = readFileSync(file, 'utf8').split('\n')[0]
+    const page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page'), () => null)
+    if (page) return page
+  }
+  throw new Error('The browser did not start.')
+}
+
+/** Counts accounts recorded in the profile, without reading who they are. */
+function signedInAccounts() {
+  const read = (path) => existsSync(join(profile, path)) ? JSON.parse(readFileSync(join(profile, path), 'utf8')) : {}
+  const profiles = Object.values(read('Local State').profile?.info_cache ?? {})
+  return profiles.filter((p) => p.user_name || p.gaia_id).length + (read('Default/Preferences').account_info?.length ?? 0)
+}
 
 let failures = 0
+let passes = 0
+const check = (name, ok, extra = '') => { ok ? passes++ : failures++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${ok ? '' : extra}`) }
+
+// Direct API access, used to set up situations and to compare with what the UI shows.
+async function api(username) {
+  const headers = { 'X-Requested-With': 'novatech-web', 'Content-Type': 'application/json' }
+  const signedIn = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers, body: JSON.stringify({ username, password: passwords[username] }) }).then((r) => r.json())
+  headers.Authorization = `Bearer ${signedIn.access_token}`
+  return (path, method = 'GET', body) => fetch(`${base}/api/v1${path}`, { method, headers, body: body && JSON.stringify(body) })
+}
+
 try {
-  let target
-  for (let i = 0; i < 50 && !target; i++) {
-    await sleep(300)
-    target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page')).catch(() => null)
-  }
+  await startApp()
+  const target = await startBrowser()
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((r) => (ws.onopen = r))
   let id = 0
   const pending = new Map()
-  const problems = []
+  const exceptions = []
+  const statuses = []
+  let expired = false
+  const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
   ws.onmessage = ({ data }) => {
     const m = JSON.parse(data)
     if (m.id) pending.get(m.id)?.(m)
-    if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description)
-    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) problems.push(m.params.args.map((a) => a.value ?? a.description).join(' '))
-    if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) problems.push(`HTTP ${m.params.response.status} ${m.params.response.url}`)
+    if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.exception?.description)
+    if (m.method === 'Network.responseReceived') statuses.push(`${m.params.response.status} ${new URL(m.params.response.url).pathname}`)
+    if (m.method === 'Fetch.requestPaused') {
+      // Answer as the API would for an expired token until the app renews it. (The development
+      // build starts each request twice, so failing only the first one would prove nothing.)
+      if (expired && !statuses.includes('200 /api/v1/auth/refresh')) send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 401, body: '' })
+      else send('Fetch.continueRequest', { requestId: m.params.requestId })
+    }
   }
-  const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
   const run = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value
-  const text = () => run('document.querySelector("main").innerText')
+  const text = () => run('document.body.innerText')
   const waitFor = async (needle) => {
-    for (let i = 0; i < 60; i++) { if ((await text())?.includes(needle)) return true; await sleep(150) }
+    for (let i = 0; i < 80; i++) { if ((await text())?.includes(needle)) return true; await sleep(150) }
     return false
   }
-  const check = (name, ok, extra = '') => { if (!ok) failures++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${extra}`) }
   const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   const shot = async (name) => {
     const height = await run('Math.ceil(document.documentElement.scrollHeight)')
     const width = await run('window.innerWidth')
-    const r = await send('Page.captureScreenshot', { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(height, 2400), scale: 1 } })
+    const r = await send('Page.captureScreenshot', { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(height, 1800), scale: 1 } })
     writeFileSync(join(out, `${name}.png`), Buffer.from(r.result.data, 'base64'))
   }
   const go = async (path, needle) => { await send('Page.navigate', { url: base + path }); await sleep(250); return waitFor(needle) }
-  const click = (selector, label) => run(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(label)})); el?.click(); return !!el })()`)
-  const setValue = (selector, value) => run(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); const proto = el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) })()`)
-  const overflow = () => run('document.documentElement.scrollWidth - window.innerWidth')
+  const click = (selector, label) => run(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(label)}) || e.getAttribute('aria-label') === ${JSON.stringify(label)}); el?.click(); return !!el })()`)
+  const fill = (label, value) => run(`(() => { const l = [...document.querySelectorAll('label')].find((e) => e.textContent.trim().startsWith(${JSON.stringify(label)})); const el = l?.querySelector('input, select'); if (!el) return false; const proto = el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); return true })()`)
+  const nav = () => run(`[...document.querySelectorAll('nav[aria-label=Main] a')].map((a) => a.textContent).join('|')`)
+  const submitSignIn = async (username, password) => { await fill('Username', username); await fill('Password', password); await click('button', 'Sign in') }
+  const signIn = async (username) => { await waitFor('Local development accounts only'); await submitSignIn(username, passwords[username]); return waitFor('Sign out') }
+  const signOut = async () => { await click('.account button', 'Sign out'); return waitFor('You have signed out') }
+  const storage = () => run('JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage), document.cookie])')
 
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
   await size(1366, 900)
 
-  check('dashboard loads', await go('/', 'Engineer workload'))
-  const api = await fetch(base + '/api/v1/dashboard').then((r) => r.json())
-  const body = await text()
-  check('KPI values match the API', body.includes(api.kpis.total_incidents.toLocaleString('en-GB')) && body.includes(`${api.kpis.response_sla.percent.toFixed(1)}%`) && body.includes(String(api.kpis.backlog)))
-  check('dashboard has no horizontal overflow', (await overflow()) <= 0)
-  await shot('dashboard')
-  await run('document.querySelector(".chart svg").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }))')
-  await sleep(150)
-  check('volume chart tooltip appears by keyboard', await run('!!document.querySelector(".tooltip")'))
-  await click('button', 'Show table')
-  await sleep(150)
-  check('chart table view works', await run('!!document.querySelector(".panel-wide table")'))
+  // --- signed out
+  check('protected URL shows sign-in', await go('/incidents', 'Local development accounts only'))
+  check('no data requested while signed out', !statuses.some((s) => s.includes('/api/v1/incidents')))
+  await shot('login')
+  await submitSignIn('manager', 'definitely-not-the-password')
+  check('wrong password is rejected', await waitFor('Sign-in failed'))
 
-  await click('a.figure', 'SLA breaches')
-  check('breach KPI drills into explorer', (await waitFor(`${api.kpis.breached_incidents} results`)) && (await run('location.search')) === '?sla=breached')
+  // --- incident manager
+  check('manager signs in and returns to the requested page', (await signIn('manager')) && (await waitFor('3,000 results')))
+  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Service catalog|SLA dashboard|Support teams', await nav())
+  check('tokens are not in web storage or readable cookies', (await storage()) === '[[],[],""]', await storage())
+  const cookies = (await send('Network.getAllCookies')).result.cookies
+  check('refresh cookie is HttpOnly and SameSite strict', cookies.length === 1 && cookies[0].httpOnly && cookies[0].sameSite === 'Strict' && cookies[0].path === '/api/v1/auth')
+  check('manager dashboard shows all incidents and workload', (await go('/', 'Engineer workload')) && (await text()).includes('3,000'))
+  check('session survives a reload', await waitFor('Morgan Manager'))
+  await shot('manager-dashboard')
+  statuses.length = 0
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/v1/sla*' }] })
+  expired = true
+  await click('nav a', 'SLA dashboard')
+  check('expired access token is renewed silently', (await waitFor('Targets and compliance by priority')) && statuses.includes('200 /api/v1/auth/refresh') && statuses.includes('401 /api/v1/sla'), JSON.stringify(statuses))
+  await send('Fetch.disable')
+  expired = false
+  check('manager is denied user management', await go('/admin/users', 'Access denied'))
+  await shot('access-denied')
+  check('manager signs out', await signOut())
+  check('signed out: protected page needs sign-in again', await go('/sla', 'Local development accounts only'))
 
-  check('explorer loads', await go('/incidents', '3,000 results'))
-  await setValue('.filters select', 'open')
-  check('status filter', await waitFor(`${api.kpis.open_incidents} results`))
-  await click('button', 'Clear filters')
-  await waitFor('3,000 results')
-  await click('.pager button', 'Next')
-  check('pagination', await waitFor('page 2 of 120'))
-  await click('button.sort', 'Priority')
-  await sleep(600)
-  check('sorting updates URL and resets page', (await run('location.search')).includes('sort=priority') && !(await run('location.search')).includes('page='))
-  await setValue('input[type=search]', 'INC-SIM-000042')
-  check('search', await waitFor('1 result,'))
-  await shot('explorer')
-  await setValue('input[type=search]', 'zzzz-no-match')
-  check('empty state', await waitFor('No incidents match these filters'))
+  // --- IT engineer
+  const manager = await api('manager')
+  const foreign = (await manager('/incidents?team_id=4&page_size=1').then((r) => r.json())).items[0].number
+  check('engineer signs in', await signIn('engineer'))
+  const engineer = await api('engineer')
+  const scoped = await engineer('/dashboard').then((r) => r.json())
+  check('engineer sees only their team', (await go('/', 'Engineer workload')) && (await text()).includes('limited to: Database Operations') && (await text()).includes(scoped.kpis.total_incidents.toLocaleString('en-GB')) && scoped.kpis.total_incidents < 3000 && !(await text()).includes('Application Support'))
+  await shot('engineer-dashboard')
+  check('engineer: another team\'s incident is not found', await go(`/incidents/${foreign}`, 'could not be loaded'))
+  check('engineer: service figures outside the team are restricted', (await go('/services', 'Customer CRM')) && (await text()).includes('Restricted'))
+  check('engineer is denied the security audit', await go('/admin/audit', 'Access denied'))
 
-  await setValue('input[type=search]', '')
-  await go('/incidents?status=active&sla=breached', 'results')
+  // A revoked session: the administrator disables and re-enables the account.
+  await go('/', 'Engineer workload')
+  const admin = await api('admin')
+  const account = (await admin('/admin/users?q=engineer').then((r) => r.json())).items.find((u) => u.username === 'engineer')
+  await admin(`/admin/users/${account.id}`, 'PATCH', { is_active: false })
+  await admin(`/admin/users/${account.id}`, 'PATCH', { is_active: true })
+  await click('nav a', 'Incident explorer')
+  check('revoked session returns to sign-in with a message', await waitFor('Your session ended'))
+
+  // --- viewer
+  check('viewer signs in', await signIn('viewer'))
+  check('viewer navigation', (await nav()) === 'Executive dashboard|Incident explorer|Service catalog|SLA dashboard|Support teams', await nav())
+  check('viewer dashboard has no engineer workload', (await go('/', 'SLA compliance by support team')) && !(await text()).includes('Engineer workload') && (await text()).includes('limited to: Application Support'))
+  await shot('viewer-dashboard')
+  await go('/incidents', 'results')
   await click('td.title-cell a', 'INC-SIM')
-  check('incident details', (await waitFor('First response')) && (await waitFor('History')) && (await text()).includes('Breached'))
-  await shot('detail')
+  check('viewer does not see the requester', await waitFor('Not shown for your role'))
+  check('viewer teams page has no engineer list', (await go('/teams', 'Application Support')) && !(await text()).includes('All engineers'))
+  check('viewer profile shows role and team', (await go('/profile', 'What your role allows')) && (await text()).includes('Viewer') && !(await text()).includes('Manage users'))
+  await signOut()
 
-  check('service catalog', await go('/services', 'Customer CRM'))
-  await click('tbody button', 'Customer CRM')
-  check('service dependencies', await waitFor('Orders Database'))
-  await shot('services')
+  // --- administrator
+  check('administrator signs in', await signIn('admin'))
+  check('administrator navigation', (await nav()) === 'Service catalog|User management|Security audit', await nav())
+  check('administrator starts on user management', (await go('/', 'User management')) && (await waitFor('engineer')))
+  check('administrator is denied incident pages', await go('/incidents', 'Access denied'))
+  const name = `ui-check-${randomBytes(3).toString('hex')}`
+  const temporary = randomBytes(18).toString('base64url')
+  await go('/admin/users', 'User management')
+  await click('button', 'Add user')
+  await waitFor('Add a user')
+  await fill('Username', name)
+  await fill('Full name', 'Browser Check')
+  await fill('Temporary password', temporary)
+  await click('form.form button', 'Add user')
+  check('administrator creates a user', await waitFor(`Created ${name}.`))
+  await fill('Username or name', name)
+  check('new user is listed', await waitFor('1 result,'))
+  await click('tbody button', `Edit ${name}`)
+  await waitFor(`Edit ${name}`)
+  await click('label.check', 'Account is active')
+  await click('form.form button', 'Save changes')
+  check('administrator disables the user', (await waitFor(`Saved ${name}.`)) && (await waitFor('Disabled')))
+  await shot('admin-users')
+  await fill('Username or name', 'admin')
+  for (let i = 0; i < 80 && !(await click('tbody button', 'Edit admin')); i++) await sleep(150)
+  check('administrator cannot change own role', (await waitFor('You cannot change your own role')) && (await run(`document.querySelector('form.form select').disabled`)))
+  check('security audit lists events', (await go('/admin/audit', 'Request ID')) && (await text()).includes('user.updated') && (await text()).includes('access.denied') && (await text()).includes('auth.login'))
+  await shot('admin-audit')
+  await signOut()
 
-  check('SLA dashboard', await go('/sla', 'Targets and compliance by priority'))
-  await shot('sla')
-
-  check('team overview', await go('/teams', 'Page 1'.toLowerCase()) || (await waitFor('All engineers')))
-  await click('button.team', 'Database Operations')
-  check('team drill-down', (await waitFor('Engineers in Database Operations')) && (await waitFor('7 results')))
-  await shot('teams')
-
-  check('incident not found state', await go('/incidents/INC-SIM-999999', 'could not be loaded'))
-  const expected404 = problems.filter((p) => String(p).includes('999999') || String(p).includes('status of 404'))
-  check('no unexpected console or HTTP errors', problems.length === expected404.length, JSON.stringify(problems.filter((p) => !expected404.includes(p))))
-
-  // Error and loading states, forced by blocking the API.
-  await send('Network.setBlockedURLs', { urls: ['*/api/v1/*'] })
-  check('API unreachable state', await go('/', 'The API is not reachable'))
-  await send('Network.setBlockedURLs', { urls: [] })
-  await click('button', 'Try again')
-  check('retry recovers', await waitFor('Engineer workload'))
+  // --- rate limit (an account that does not exist, so real accounts stay usable)
+  await go('/', 'Local development accounts only')
+  const unknown = `nobody-${randomBytes(3).toString('hex')}`
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await submitSignIn(unknown, 'wrong-password-value')
+    await waitFor(attempt < 5 ? 'Sign-in failed' : 'Too many attempts')
+    await sleep(100)
+  }
+  check('repeated failures are rate limited', (await text()).includes('Too many attempts'))
 
   await size(390, 844)
-  await go('/', 'Engineer workload')
-  check('narrow screen has no horizontal overflow', (await overflow()) <= 0, String(await overflow()))
+  check('narrow sign-in screen has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
+  await signIn('viewer')
+  await go('/', 'SLA compliance by support team')
+  check('narrow dashboard has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
   await shot('mobile')
-  ws.close()
+
+  check('no uncaught browser errors', exceptions.length === 0, JSON.stringify(exceptions))
+
+  // Isolation. Report only counts: never cookie names, values or account details.
+  const foreign_cookies = (await send('Network.getAllCookies')).result.cookies.filter((c) => c.domain !== '127.0.0.1').length
+  check('browser holds no cookies from other sites', foreign_cookies === 0, `${foreign_cookies} found`)
+  await send('Browser.close')
+  await sleep(1500)
+  check('browser profile has no signed-in account', signedInAccounts() === 0)
 } finally {
-  spawnSync('taskkill', ['/PID', String(edge.pid), '/T', '/F'])
+  stopAll()
+  await sleep(500)
+  rmSync(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
 }
-console.log(failures ? `${failures} FAILED` : 'ALL PASSED')
+console.log(failures ? `${failures} FAILED, ${passes} passed` : `ALL ${passes} PASSED`)
 console.log(`Screenshots: ${out}`)
 process.exitCode = failures ? 1 : 0

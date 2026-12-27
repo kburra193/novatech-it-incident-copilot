@@ -62,12 +62,14 @@ export default function Dashboard() {
               >
                 <ComplianceDots rows={data.team_sla} />
               </Panel>
+              {data.engineer_workload && ((workload) => (
               <Panel
                 title="Engineer workload" note="Fifteen engineers with the most active incidents."
-                table={{ head: ['Engineer', 'Team', 'Active', 'Resolved'], rows: data.engineer_workload.map((w) => [w.name, w.team, w.active, w.resolved]) }}
+                table={{ head: ['Engineer', 'Team', 'Active', 'Resolved'], rows: workload.map((w) => [w.name, w.team, w.active, w.resolved]) }}
               >
-                <BarList bars={data.engineer_workload.map((w) => ({ key: String(w.engineer_id), label: w.name, value: w.active, detail: `${w.team}, ${w.level}`, to: `/incidents?assignee_id=${w.engineer_id}&status=active` }))} />
+                <BarList bars={workload.map((w) => ({ key: String(w.engineer_id), label: w.name, value: w.active, detail: `${w.team}, ${w.level}`, to: `/incidents?assignee_id=${w.engineer_id}&status=active` }))} />
               </Panel>
+              ))(data.engineer_workload)}
             </div>
           </>
         )}

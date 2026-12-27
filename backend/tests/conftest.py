@@ -1,9 +1,18 @@
 """Tests run on temporary SQLite files. PostgreSQL is not exercised here."""
 
+import os
+import secrets
+import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from sqlalchemy.orm import sessionmaker
+
+# A fresh random secret for every test run; set before the application is imported.
+os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
+os.environ["APP_ENV"] = "local"
+
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
@@ -12,8 +21,20 @@ from app.db import make_engine
 from app.generator import DEFAULT_SEED, generate
 from app.main import create_app
 from app.seed import load
+from app.seed_users import seed_users
 
 BACKEND = Path(__file__).resolve().parents[1]
+BROWSER_HEADER = {"X-Requested-With": "novatech-web"}
+
+# username -> (role, teams). "Database Operations" and "Application Support" are dataset teams.
+TEST_USERS = {
+    "admin": ("administrator", []),
+    "manager": ("incident_manager", []),
+    "engineer": ("it_engineer", ["Database Operations"]),
+    "viewer": ("viewer", ["Application Support"]),
+    "nobody": ("it_engineer", []),
+}
+PASSWORDS = {name: secrets.token_urlsafe(18) for name in TEST_USERS}
 
 
 def alembic_config(url: str) -> Config:
@@ -28,6 +49,32 @@ def migrated(path: Path) -> str:
     return url
 
 
+def add_users(url: str) -> None:
+    engine = make_engine(url)
+    entries = [
+        {"username": name, "full_name": name.title(), "role": role, "teams": teams}
+        for name, (role, teams) in TEST_USERS.items()
+    ]
+    environment = {f"DEV_PASSWORD_{name.upper()}": password for name, password in PASSWORDS.items()}
+    seed_users(sessionmaker(engine), entries, environment)
+    engine.dispose()
+
+
+def login(client: TestClient, username: str, password: str | None = None):
+    return client.post(
+        "/api/v1/auth/login",
+        json={"username": username, "password": password or PASSWORDS[username]},
+        headers=BROWSER_HEADER,
+    )
+
+
+def sign_in(client: TestClient, username: str) -> TestClient:
+    response = login(client, username)
+    assert response.status_code == 200, response.text
+    client.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+    return client
+
+
 @pytest.fixture(scope="session")
 def dataset():
     return generate()
@@ -39,13 +86,23 @@ def seeded_url(tmp_path_factory, dataset):
     engine = make_engine(url)
     assert load(engine, dataset, DEFAULT_SEED)
     engine.dispose()
+    add_users(url)
     return url
 
 
 @pytest.fixture(scope="session")
 def client(seeded_url):
+    """Signed in as the incident manager, who sees every team."""
     with TestClient(create_app(seeded_url)) as test_client:
-        yield test_client
+        yield sign_in(test_client, "manager")
+
+
+@pytest.fixture
+def fresh_url(seeded_url, tmp_path):
+    """A private copy of the seeded database for tests that change things."""
+    target = tmp_path / "copy.db"
+    shutil.copy(seeded_url.removeprefix("sqlite:///"), target)
+    return f"sqlite:///{target.as_posix()}"
 
 
 def small_dataset(dataset, incidents):

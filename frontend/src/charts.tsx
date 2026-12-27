@@ -17,7 +17,7 @@ export function BarList({ bars }: { bars: Bar[] }) {
           <>
             <span className="bar-label">{bar.label}</span>
             <span className="bar-track">
-              <span className="bar-fill" style={{ width: `${(bar.value / max) * 100}%`, background: bar.color }} />
+              {bar.value > 0 && <span className="bar-fill" style={{ width: `${(bar.value / max) * 100}%`, background: bar.color }} />}
             </span>
             <span className="bar-value">{formatNumber(bar.value)}</span>
           </>
