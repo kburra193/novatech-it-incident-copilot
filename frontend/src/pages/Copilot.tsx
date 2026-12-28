@@ -10,7 +10,7 @@ type Mode = 'rag' | 'direct' | 'evidence'
 interface Item { text: string; citations: string[]; weak_support?: boolean; basis?: 'runbook' | 'past_incident' }
 interface Source { label: string; kind: 'document' | 'incident'; id: string; title: string; excerpt: string; team: string; version: string | null; similarity: number | null }
 interface Inspected { id: string; kind: string; title: string; rank: number; similarity: number | null; matched_terms: number; included: boolean; reason: string }
-interface Answer {
+export interface Answer {
   id: number; mode: Mode; method: string; question: string; status: string; abstention_reason: string | null; summary: string
   findings: Item[]; steps: Item[]; missing_information: string[]; citations: Source[]; inspector: Inspected[]
   limitations: string[]; warnings: string[]; retrieval_ms: number | null; generation_ms: number | null; total_ms: number
@@ -70,7 +70,7 @@ function Items({ title, items, ordered }: { title: string; items: Item[]; ordere
   )
 }
 
-function AnswerCard({ a }: { a: Answer }) {
+export function AnswerCard({ a }: { a: Answer }) {
   const redacted = Object.entries(a.input_redactions).map(([k, n]) => `${n} ${k.toLowerCase().replaceAll('_', ' ')}`).join(', ')
   return (
     <section className="panel answer" aria-label={TITLES[a.mode]}>

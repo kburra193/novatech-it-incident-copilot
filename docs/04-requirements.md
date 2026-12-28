@@ -124,7 +124,7 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 
 | Requirement | Phase | Verified by |
 |---|---|---|
-| FR-01 | 1, 3B | Ingestion tests (done); manual entry tests (Phase 3B) |
+| FR-01 | 1, 3B | Ingestion tests (done); manual entry tests (done, 3B.1) |
 | FR-02 | 2B, 3B | Classification tests (done); Q-01. Category and team only: no subcategory, no affected-service prediction |
 | FR-03 | 2B, 3B | Priority from given impact and urgency (done); proposing impact and urgency, Q-02 and Q-03 (Phase 3B) |
 | FR-04 | 2C, 3B | Q-05 measured (8 cases). Results show text, root cause and resolution; an explanation of why each matches is not built |
@@ -175,7 +175,7 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | TR-02 | 1, 3B | API tests (Phase 1); streaming progress (Phase 3B) |
 | TR-03 | 1, 3 | Migration tests on SQLite, retrieval behind a repository interface; PostgreSQL and pgvector untested |
 | TR-04 | 3B | Integration tests |
-| TR-05 | 3B | Trajectory tests |
+| TR-05 | 3B | Routing and trajectory tests (done, 3B.1); approval interrupts (Phase 4) |
 | TR-06 | 3B | Tool schema tests |
 | TR-07 | 2B, 3B | Local Ollama client tests (done); provider interface with a second provider (Phase 3B) |
 | TR-08 | 6 | Stack start check |

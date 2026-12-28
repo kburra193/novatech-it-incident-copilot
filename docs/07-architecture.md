@@ -4,7 +4,7 @@
 
 ## Implemented so far
 
-Phases 1 to 3. No agents, LangGraph, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration, classification and copilot history, and the search index build.
+Phases 1 to 3B.1. A LangGraph workflow exists; MCP and business write paths do not. Incident data is read-only; the only writes are sessions, audit records, user administration, classification and copilot history, reported incidents and workflow runs, and the search index build.
 
 ```mermaid
 flowchart LR
@@ -240,6 +240,35 @@ flowchart TB
     EXE --> OTEL
     OTEL -.-> AO
 ```
+
+## Investigation workflow as built (Phase 3B.1)
+
+```mermaid
+flowchart TB
+    O{"Orchestrator (code)"}
+    O <--> I["Intake check"]
+    O <--> T["Triage: rules and ML"]
+    O <--> K["Runbook search"]
+    O <--> H["Past incidents"]
+    O <--> R["Recommendation: local model, optional"]
+    O <--> V["Verifier (code)"]
+    O --> C["Ask for detail"]
+    O --> E["Escalate"]
+    O --> D["Hand to engineer"]
+```
+
+| Topic | Implementation |
+|---|---|
+| Graph | [LangGraph `StateGraph`](../backend/app/workflow/graph.py) with a typed state; routing is a pure function, at most 25 steps |
+| Routing | Too vague: ask for detail. No readable runbook: escalate without calling the model. Model only when requested. Withheld, abstained or unreadable sources: escalate |
+| Intake | Text is redacted before saving; private keys are refused. Team comes only from a service the reporter chose |
+| Permissions | `workflow.use` (incident manager, IT engineer). Own team's tickets and your own. Retrieval filters before ranking. A stored run is withheld from a reader who cannot see one of its sources |
+| Persistence | State and node trace saved to the application database after every node. LangGraph's checkpointer is **not** used, so an interrupted run cannot resume; approval interrupts in Phase 4 need it |
+| Failures | A failed node or model gives a partial result naming what is missing. A failed intake or verifier escalates |
+| External tracing | LangSmith tracing is forced off in code |
+| Not built (3B.2) | MCP servers, log analyst, change correlator, streaming, priority rules from security or outage signals, verifier retry, baseline comparison |
+
+The table below is the target design, most of which is not built.
 
 ## Multi-agent responsibilities
 

@@ -123,8 +123,11 @@ def _validate(answer: Answer, sources: list[dict], grounded: bool) -> tuple[dict
 
 
 def run(repository: SqlRepository, settings, question: str, *, mode: str, method: str, incident: dict | None = None,
-        transport=None) -> dict:
-    """`question` and the incident description must already be redacted."""
+        transport=None, found: dict | None = None) -> dict:
+    """`question` and the incident description must already be redacted.
+
+    `found` is evidence already gathered for this user, so that a workflow does not retrieve it twice.
+    """
     started = time.perf_counter()
     result = {
         "mode": mode, "method": method, "question": question, "status": "insufficient_evidence",
@@ -149,8 +152,9 @@ def run(repository: SqlRepository, settings, question: str, *, mode: str, method
     sources: list[dict] = []
     if mode != "direct":
         query = f"{question} {incident['description']}" if incident else question
-        found = evidence.gather(repository, settings, query, method, transport=transport,
-                                exclude_number=incident["number"] if incident else None)
+        if found is None:
+            found = evidence.gather(repository, settings, query, method, transport=transport,
+                                    exclude_number=incident["number"] if incident else None)
         sources = found["sources"]
         result.update(citations=sources, inspector=found["inspector"], retrieval_ms=found["retrieval_ms"],
                       warnings=found["notes"], evidence_instructions_removed=found["instructions_removed"])

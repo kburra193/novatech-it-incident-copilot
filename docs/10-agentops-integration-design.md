@@ -227,3 +227,5 @@ Common envelope: `schema`, `schema_version`, `event_id`, `event_type`, `occurred
 2. Who owns the price table used for cost?
 3. Does evaluation run in the copilot, the platform, or both?
 4. Retention and tenancy rules?
+
+Phase 3B.1 adds a `workflow.run` event: run id, workflow version, node path, failed node names, duration, abstention reason, safety outcome, citation count and, when a model ran, the generation fields above. It carries no ticket text, document or incident identifiers.

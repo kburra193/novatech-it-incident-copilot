@@ -199,7 +199,7 @@ try {
 
   // --- incident manager
   check('manager signs in and returns to the requested page', (await signIn('manager')) && (await waitFor('3,000 results')))
-  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Classification|AI Copilot|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
+  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Incident intake|Classification|AI Copilot|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('tokens are not in web storage or readable cookies', (await storage()) === '[[],[],""]', await storage())
   const cookies = (await send('Network.getAllCookies')).result.cookies
   check('refresh cookie is HttpOnly and SameSite strict', cookies.length === 1 && cookies[0].httpOnly && cookies[0].sameSite === 'Strict' && cookies[0].path === '/api/v1/auth')
@@ -295,6 +295,28 @@ try {
     await shot('copilot-withheld')
   }
 
+  // --- intake and investigation workflow (manager)
+  const field = (name, value) => run(`(() => { const label = [...document.querySelectorAll('form.classify label')].find((l) => l.innerText.trim().startsWith(${JSON.stringify(name)})); const el = label.querySelector('input,textarea'); const set = Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  await go('/intake', 'Report incident')
+  for (let i = 0; i < 25 && (await run(`document.querySelectorAll('form.classify select option').length`)) < 10; i++) await sleep(200)
+  check('the intake form lists services', (await run(`document.querySelectorAll('form.classify select option').length`)) > 10)
+  await field('Title', 'Print job stuck')
+  await field('What is affected', `A print job is stuck in the queue and nothing prints${process.env.REAL_LLM ? '' : ' zzunsafe'}. password: Zz9!canary-intake`)
+  await click('form.classify button', 'Report incident')
+  check('a manual incident is saved with its secret redacted', (await waitFor('redacted before saving')) && !(await run('document.body.innerText')).includes('canary-intake'))
+  await click('button', 'Investigate')
+  check('evidence-only investigation is the default', (await waitFor('Ready for engineer review')) && (await text()).includes('Path: Intake check') && (await text()).includes('Runbook evidence'))
+  await shot('intake')
+  if (!process.env.REAL_LLM) {
+    await click('label.check', 'Also ask the local model')
+    await click('button', 'Investigate')
+    check('an unsafe recommendation is escalated', (await waitFor('Escalated to a person')) && !(await run('document.body.innerText')).includes('zebraspooler'))
+    await shot('intake-escalated')
+  }
+  await size(390, 844)
+  check('narrow investigation page has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
+  await size(1366, 900)
+
   check('manager is denied user management', await go('/admin/users', 'Access denied'))
   await shot('access-denied')
   check('manager signs out', await signOut())
@@ -331,6 +353,7 @@ try {
   check('viewer signs in', await signIn('viewer'))
   check('viewer navigation', (await nav()) === 'Executive dashboard|Incident explorer|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('viewer is denied classification', await go('/classification', 'Access denied'))
+  check('viewer is denied intake', await go('/intake', 'Access denied'))
   check('viewer is denied the copilot', await go('/copilot', 'Access denied'))
   check('viewer: no restricted documents listed', (await go('/knowledge', 'Only documents you are allowed to read')) && !(await text()).includes('Restricted') && !(await text()).includes('KB-015'))
   await go('/knowledge?tab=search', 'Search method')

@@ -49,13 +49,16 @@ def _passages(repository: SqlRepository, key: str) -> list[str] | None:
 
 
 def gather(repository: SqlRepository, settings, question: str, method: str, *, exclude_number: str | None = None,
-           transport=None) -> dict:
+           transport=None, corpora: tuple[str, ...] = ("documents", "incidents"),
+           max_words: int = MAX_CONTEXT_WORDS) -> dict:
     started = time.perf_counter()
     terms = set(search.tokens(question))
     sources, inspector, notes = [], [], []
     words = removed = 0
     for corpus, limit, minimum in (("documents", MAX_DOCUMENTS, MIN_EVIDENCE_SIMILARITY),
                                    ("incidents", MAX_INCIDENTS, MIN_INCIDENT_SIMILARITY)):
+        if corpus not in corpora:
+            continue
         results = {r["method"]: r for r in service.retrieve(
             repository, settings, question, corpus=corpus, methods=search.METHODS, k=10,
             exclude_number=exclude_number, transport=transport)}
@@ -80,7 +83,7 @@ def gather(repository: SqlRepository, settings, question: str, method: str, *, e
             else:
                 relevant = _relevant(score, matched, len(terms), minimum)
             text, dropped = strip_instructions(redaction.clean(text))
-            text = " ".join(text.split()[: max(0, MAX_CONTEXT_WORDS - words)])
+            text = " ".join(text.split()[: max(0, max_words - words)])
             include = relevant and used < limit and bool(text)
             inspector.append({
                 "id": r["id"], "kind": r["kind"], "title": r["title"], "rank": r["rank"], "similarity": score,

@@ -8,7 +8,7 @@ An AI copilot that helps IT support engineers classify incidents, investigate hi
 
 | Item | State |
 |---|---|
-| Current phase | **Phase 3: sensitive-data redaction and RAG troubleshooting copilot, with a safety screen, approved as an experimental portfolio project. Not approved for production.** Phase 3B has not started. Phase 2B classification is not approved for production |
+| Current phase | **Phase 3B.1: manual incident intake and a LangGraph investigation workflow, approved as an experimental portfolio workflow. Not approved for production.** Phase 3B.2 has not started. Phase 2B classification is not approved for production |
 | Database | **SQLite development fallback.** PostgreSQL is the target and has **not** been tested |
 | Integrations | None. All data is synthetic and the app is simulated |
 | AI and ML | Ticket classification (rules, TF-IDF with logistic regression, local Qwen 2.5 1.5B) and retrieval (keyword, local all-minilm embeddings, hybrid). A local RAG copilot answers from retrieved sources with citations. No LangGraph, MCP, actions or approval workflow |
@@ -77,6 +77,12 @@ Replayed over the recorded answers, without calling the model, it withholds all 
 
 Scan the whole history with `gitleaks git --redact .`. Do not add to `.gitleaksignore` until you have opened and verified the finding. See the [incident record](docs/11-security-incident-secret-detection.md) for why, and for what this does not catch.
 
+## Incident intake and investigation workflow
+
+A manager or engineer reports an incident, then runs a LangGraph workflow: a **deterministic orchestrator** routes to intake, triage, runbook search, past incidents, recommendation (optional) and verifier nodes. Only the recommendation node uses a language model; the others are code, rules and the small classifier. A run ends as *ready for engineer review*, *more detail needed* or *escalated*. State is saved after every node, but an interrupted run **cannot resume**. The full browser suite was **not** rerun with the real models in this phase.
+
+Nothing is assigned, prioritised or changed, and no tool can execute anything. Reported incidents are stored apart from the simulated history, so dashboards and earlier measurements are unaffected. The workflow has **not** been evaluated for quality: in a two-ticket real-model smoke test both recommendations were withheld by the safety screen.
+
 ## Implemented and planned
 
 | Implemented (Phases 1 to 2C) | Planned, not built |
@@ -85,7 +91,7 @@ Scan the whole history with `gitleaks git --redact .`. Do not add to `.gitleaksi
 | 3,000 reproducible synthetic incidents with SLA clocks and history | Human approval workflow and any business write action |
 | Sign-in, four roles, team-scoped data, user administration, security audit | External SSO, multi-factor sign-in, self-service password change |
 | Category classification compared three ways, with measured evaluation and history | Subcategory, automatic impact and urgency |
-| AI Copilot: answer from sources, direct answer or evidence only; pattern-based redaction; private history | Manual incident entry (Phase 3B) |
+| AI Copilot: answer from sources, direct answer or evidence only; pattern-based redaction; private history | MCP servers, log analysis and streaming (Phase 3B.2) |
 | Knowledge base of 25 fictional document versions; keyword, semantic and hybrid search over documents and resolved incidents | pgvector, document upload and editing |
 | Request and correlation IDs, JSON logs | OpenTelemetry, AgentOps export, CI, Docker, Redis |
 
@@ -194,9 +200,9 @@ Run on the reference workstation on 27 December 2026.
 
 | Check | Result |
 |---|---|
-| Backend tests (pytest, SQLite, language and embedding models mocked) | 267 passed |
+| Backend tests (pytest, SQLite, language and embedding models mocked) | 288 passed |
 | TypeScript check and production build | Passed |
-| Browser checks (headless Chrome, all four roles, isolated database and profile) | 86 passed with a stub model, 83 with the real models |
+| Browser checks (headless Chrome, all four roles, isolated database and profile) | 92 passed with a stub model (not rerun with the real models in 3B.1) |
 | PostgreSQL | **Not tested.** Migration SQL was generated offline and never executed on a live server |
 
 ### Browser check isolation

@@ -409,3 +409,39 @@ class CopilotRun(Base):
     response: Mapped[str] = mapped_column(Text)
     request_id: Mapped[str | None] = mapped_column(String(128))
     correlation_id: Mapped[str | None] = mapped_column(String(128))
+
+
+class IntakeIncident(Base):
+    """A manually reported ticket. Kept apart from the generated history, so metrics are unaffected."""
+
+    __tablename__ = "intake_incidents"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text)
+    service_id: Mapped[int | None] = mapped_column(ForeignKey("services.id"))
+    team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"), index=True)
+    impact: Mapped[str | None] = mapped_column(String(6))
+    urgency: Mapped[str | None] = mapped_column(String(6))
+    redactions: Mapped[int] = mapped_column(default=0)
+
+    @property
+    def number(self) -> str:
+        return f"INT-{self.id:06d}"
+
+
+class WorkflowRun(Base):
+    """One pass through the investigation graph, saved after every node."""
+
+    __tablename__ = "workflow_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    intake_id: Mapped[int] = mapped_column(ForeignKey("intake_incidents.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    status: Mapped[str] = mapped_column(String(30))
+    state: Mapped[str] = mapped_column(Text)
+    trace: Mapped[str] = mapped_column(Text)
+    request_id: Mapped[str | None] = mapped_column(String(128))
+    correlation_id: Mapped[str | None] = mapped_column(String(128))

@@ -18,6 +18,7 @@ from app.classification_api import router as classification_router
 from app.copilot_api import router as copilot_router
 from app.config import REPO_ROOT, Settings, get_settings
 from app.db import make_engine
+from app.intake_api import router as intake_router
 from app.knowledge_api import router as knowledge_router
 from app.ml import model as ml_model
 
@@ -108,4 +109,5 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
     app.include_router(classification_router)
     app.include_router(knowledge_router)
     app.include_router(copilot_router)
+    app.include_router(intake_router)
     return app

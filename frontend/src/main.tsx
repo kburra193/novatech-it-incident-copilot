@@ -15,6 +15,7 @@ import Classification from './pages/Classification'
 import Copilot from './pages/Copilot'
 import Dashboard from './pages/Dashboard'
 import IncidentDetail from './pages/IncidentDetail'
+import Intake from './pages/Intake'
 import Incidents from './pages/Incidents'
 import Knowledge, { KnowledgeDocument } from './pages/Knowledge'
 import Login from './pages/Login'
@@ -27,6 +28,7 @@ import type { Meta } from './types'
 const NAV = [
   ['/', 'Executive dashboard', 'dashboard.read'],
   ['/incidents', 'Incident explorer', 'incidents.read'],
+  ['/intake', 'Incident intake', 'workflow.use'],
   ['/classification', 'Classification', 'classification.use'],
   ['/copilot', 'AI Copilot', 'copilot.use'],
   ['/knowledge', 'Knowledge base', 'knowledge.read'],
@@ -73,6 +75,8 @@ function Layout() {
           <Route path="/" element={can('dashboard.read') ? <Dashboard /> : can('users.manage') ? <Navigate to="/admin/users" replace /> : <AccessDenied />} />
           <Route path="/incidents" element={<Guard permission="incidents.read"><Incidents meta={meta.data} /></Guard>} />
           <Route path="/incidents/:number" element={<Guard permission="incidents.read"><IncidentDetail /></Guard>} />
+          <Route path="/intake" element={<Guard permission="workflow.use"><Intake /></Guard>} />
+          <Route path="/intake/:number" element={<Guard permission="workflow.use"><Intake /></Guard>} />
           <Route path="/classification" element={<Guard permission="classification.use"><Classification /></Guard>} />
           <Route path="/knowledge" element={<Guard permission="knowledge.read"><Knowledge /></Guard>} />
           <Route path="/knowledge/documents/:key" element={<Guard permission="knowledge.read"><KnowledgeDocument /></Guard>} />

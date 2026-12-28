@@ -25,7 +25,7 @@ flowchart LR
 | 2B Classification (**built and approved; not for production**) | Rule-based, TF-IDF and local model classification, frozen 50-case suite, evaluation runner, classification page, prediction telemetry | Measured and reported, including missed targets: Q-01, Q-10, Q-11, M-01 | FR-02, FR-03, FR-24 to FR-26, TR-07, TR-12 |
 | 2C Retrieval (**built and approved**) | Knowledge base of fictional documents, keyword, semantic and hybrid search over documents and resolved incidents with permission filtering, frozen 49-case suite, retrieval metrics page | Q-04, Q-05 measured; G-02 passes on synthetic cases | FR-04, FR-05, FR-27 to FR-29, NFR-07 |
 | 3 Secure RAG copilot (**complete**, experimental, not for production) | Sensitive-data redaction, permission-filtered RAG with citation validation and abstention, direct and evidence-only modes, private history, frozen 30-case generation suite, run telemetry | RAG and direct answers compared, including failures; canary and access checks reported | FR-07, FR-08, FR-30 to FR-32, NFR-06 |
-| 3B Agent workflow and intake | Manual incident entry, LangGraph graph, triage, log analyst, verifier, read-only MCP servers, streaming, baselines | Q-01 to Q-12 measured against baselines | FR-01 to FR-03, FR-06, FR-07, FR-14, FR-16 |
+| 3B Agent workflow and intake (**3B.1 complete**, experimental, not for production) | Manual incident entry, LangGraph graph, triage, log analyst, verifier, read-only MCP servers, streaming, baselines | Q-01 to Q-12 measured against baselines | FR-01 to FR-03, FR-06, FR-07, FR-14, FR-16 |
 | 4 Approvals and actions | Policy service, approval UI, executor, simulated writes, audit log | G-01, G-03, G-05 pass; tamper and replay tests pass | FR-09 to FR-11, FR-20, FR-21, NFR-08, NFR-14 |
 | 5 Evaluation and observability | Expand toward 250 evaluation cases, CI quality gate, OpenTelemetry, telemetry outbox, feedback capture | All metrics reported; regression gate active | FR-12, FR-17, TR-10, TR-12 |
 | 6 Hardening and demo | Load and failure tests, threat model review, FR-15, demo script, updated STAR results | Release gates pass on held-out set | NFR-01 to NFR-04 |
@@ -39,6 +39,8 @@ flowchart LR
 **Condition on Phase 3 (Phase 2C approval).** Redaction and sensitive-data validation had to be addressed before any LLM-generated answer; they were built and tested first.
 
 **Phase 3 scope (review instruction).** Phase 3 delivers the RAG copilot only. LangGraph, MCP, log analysis, streaming and manual incident entry moved to Phase 3B.
+
+**Phase 3B split (review instruction).** 3B.1: manual intake, the LangGraph graph with orchestrator and specialist nodes, typed state, routing, persistence and tests. 3B.2: the rest of the 3B row.
 
 **Phase 2 split (approved review instruction).** Phase 2 is delivered as 2A (authentication and access control), 2B (classification and model evaluation, added by review instruction) and 2C (retrieval). Incident data is still read-only; the only writes are sessions, audit records and user administration.
 

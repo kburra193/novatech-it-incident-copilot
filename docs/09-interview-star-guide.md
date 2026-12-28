@@ -2,7 +2,7 @@
 
 > Always say early: **"This is a portfolio project with a fictional client and synthetic data."**
 
-STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built: a design, an operations platform on synthetic data, access control, ticket classification compared three ways, and permission-aware retrieval. Phase 3 adds a RAG copilot. There are no agents or approval workflow. Describe the rest as design.
+STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built: a design, an operations platform on synthetic data, access control, ticket classification compared three ways, and permission-aware retrieval. Phase 3 adds a RAG copilot. Phase 3B.1 adds manual intake and a LangGraph workflow with one model-calling node. There is no approval workflow or action execution. Describe the rest as design.
 
 ## Core story (current)
 
@@ -95,6 +95,12 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built
 | Why keep a failing result? | It decides the next step: a larger model, a support check per claim, or evidence-only mode |
 | What did you get wrong? | The direct baseline prompt never said when to answer, so it refused everything. I kept that run, fixed only that prompt and reran both |
 | How do you stop unsafe advice? | Not by prompting alone. No tools or write path. A word-pattern screen withholds risky answers for a human, at the cost of blocking many valid ones, and it is not a proof of safety. Evidence only is the default |
+
+## Workflow story (Phase 3B.1)
+
+**Action.** "I put a LangGraph graph around the existing retrieval, classification and safety code. The orchestrator is a plain routing function, so every path is testable. Only one node calls a model."
+
+**Result.** "Tests cover each route, model and node failures, team scope and redaction. I have not measured whether the workflow helps an engineer, and I would not call rule nodes intelligent agents."
 
 ## Result template (fill in only with measured values)
 
