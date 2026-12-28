@@ -1,0 +1,3 @@
+# One line per individually verified finding. Never add paths, rules or directories.
+# Fabricated JWT in a redaction test (unsigned, placeholder claim). Remains in history; see docs/11.
+f8f1834237f1bb9ccb74e9412923bd26ebf34df5:backend/tests/test_redaction.py:jwt:24

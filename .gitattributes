@@ -1,2 +1,4 @@
 data/evaluation/*.json text eol=lf
 data/knowledge/*.md text eol=lf
+.githooks/* text eol=lf
+.gitleaksignore text eol=lf

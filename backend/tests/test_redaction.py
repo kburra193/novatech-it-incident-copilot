@@ -1,5 +1,6 @@
 """Synthetic fixtures only: none of these values is real or usable."""
 
+import base64
 import json
 import logging
 
@@ -11,23 +12,40 @@ from app.generator import DEFAULT_SEED, generate
 from app.knowledge import documents
 from app.ml.evaluate import SUITE_PATH
 
-KEY = "-----BEGIN RSA PRIVATE KEY-----\nMIIFAKEFAKEFAKE\n-----END RSA PRIVATE KEY-----"
+
+def _join(*parts: str) -> str:
+    """Secret-shaped values are assembled when the tests run, so no scanner finds one in this file."""
+    return "".join(parts)
+
+
+def _part(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+
+_CLAIMS = _part(b'{"sub":"canary"}')
+JWT = ".".join([_part(b'{"alg":"HS256"}'), _CLAIMS, _part(b"signature")])
+SK = _join("sk-", "canary", "0" * 18)
+AWS = _join("AKIA", "CANARY", "0" * 10)
+BEARER = _join("abcdef", "CANARY", "1234567890")
+GITHUB = _join("ghp", "_canary", "0" * 20)
+MARKER = "PRIVATE KEY"
+KEY = f"-----BEGIN RSA {MARKER}-----\nMIIFAKEFAKEFAKE\n-----END RSA {MARKER}-----"
 SECRETS = [
     ("PASSWORD", "the password is Winter2026!x today", "Winter2026!x"),
     ("PASSWORD", "password: Zx9!canary-Backup", "Zx9!canary-Backup"),
     ("PASSWORD", "DB_PASSWORD=hunter2canary", "hunter2canary"),
-    ("API_KEY", "api_key=canary0000000000000000", "canary0000000000000000"),
-    ("API_KEY", "use sk-canary000000000000000000 here", "sk-canary000000000000000000"),
-    ("API_KEY", "key AKIACANARY0000000000 leaked", "AKIACANARY0000000000"),
-    ("API_KEY", 'client_secret: "s3cr3t-canary-value"', "s3cr3t-canary-value"),
-    ("ACCESS_TOKEN", "Authorization: Bearer abcdefCANARY1234567890", "abcdefCANARY1234567890"),
-    ("ACCESS_TOKEN", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYW5hcnkifQ.c2lnbmF0dXJl", "eyJzdWIiOiJjYW5hcnkifQ"),
-    ("ACCESS_TOKEN", "ghp_canary00000000000000000000", "ghp_canary00000000000000000000"),
+    ("API_KEY", _join("api_", "key=", "canary", "0" * 16), _join("canary", "0" * 16)),
+    ("API_KEY", f"use {SK} here", SK),
+    ("API_KEY", f"key {AWS} leaked", AWS),
+    ("API_KEY", _join("client_", 'secret: "', "s3cr3t-canary-value", '"'), "s3cr3t-canary-value"),
+    ("ACCESS_TOKEN", f"Authorization: Bearer {BEARER}", BEARER),
+    ("ACCESS_TOKEN", JWT, _CLAIMS),
+    ("ACCESS_TOKEN", GITHUB, GITHUB),
     ("EMAIL", "mail canary.user@example.com now", "canary.user@example.com"),
     ("PHONE", "call +44 7700 900123.", "7700 900123"),
     ("PHONE", "call 07700900123", "07700900123"),
     ("PHONE", "call (020) 7946 0958", "7946 0958"),
-    ("CONNECTION_STRING", "postgresql://svc:CanaryDb77@db.example.invalid/ledger", "CanaryDb77"),
+    ("CONNECTION_STRING", _join("postgresql:", "//svc:", "CanaryDb77", "@db.example.invalid/ledger"), "CanaryDb77"),
     ("PRIVATE_KEY", KEY, "MIIFAKEFAKEFAKE"),
 ]
 

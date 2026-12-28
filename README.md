@@ -68,6 +68,15 @@ Replayed over the recorded answers, without calling the model, it withholds all 
 
 **Limitations of the copilot:** the screen blocks too much (16 of 30 recorded grounded answers, including correct ones); it is heuristic and can miss unsafe advice; model accuracy is unchanged; factual support is never verified; and neither the screen nor any evaluation is independently validated.
 
+## Secret scanning
+
+[Gitleaks](https://github.com/gitleaks/gitleaks) (free, runs locally) checks commits and CI. On a fresh clone:
+
+1. Install it from the [official releases](https://github.com/gitleaks/gitleaks/releases) and verify the download against the published checksums. Put it on `PATH`, or on Windows in `%LOCALAPPDATA%\Programs\gitleaks\`.
+2. Run `git config core.hooksPath .githooks` in the repository. Git does not enable hooks by itself.
+
+Scan the whole history with `gitleaks git --redact .`. Do not add to `.gitleaksignore` until you have opened and verified the finding. See the [incident record](docs/11-security-incident-secret-detection.md) for why, and for what this does not catch.
+
 ## Implemented and planned
 
 | Implemented (Phases 1 to 2C) | Planned, not built |

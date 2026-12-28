@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a commit whose staged changes contain a likely secret.
+# Enable once per clone: git config core.hooksPath .githooks
+for candidate in "$GITLEAKS" "$(command -v gitleaks)" "$LOCALAPPDATA/Programs/gitleaks/gitleaks.exe"; do
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    exec "$candidate" git --pre-commit --staged --redact --no-banner --verbose .
+  fi
+done
+echo "Gitleaks was not found, so the commit is blocked. See README, 'Secret scanning'." >&2
+exit 1
