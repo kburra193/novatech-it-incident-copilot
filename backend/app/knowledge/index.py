@@ -9,7 +9,7 @@ from datetime import datetime
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app import security
+from app import redaction, security
 from app.config import get_settings
 from app.db import make_engine
 from app.knowledge import documents, embeddings
@@ -33,16 +33,24 @@ def build(db: Session, settings, *, directory=documents.DOCUMENTS_DIR, transport
             effective_date=d["effective"], last_reviewed=d["last_reviewed"], source=d["source"], body=d["body"],
         ))
         db.flush()
-        for ordinal, (heading, text) in enumerate(documents.chunks(d["body"])):
-            full = f"{d['title']}. {heading}. {text}"
+        # The source record above keeps the original; everything derived from it is redacted.
+        # Redacted before splitting, so a secret cannot be cut in two and missed.
+        for ordinal, (heading, text) in enumerate(documents.chunks(redaction.clean(d["body"]))):
+            heading = redaction.clean(heading)
+            full = f"{redaction.clean(d['title'])}. {heading}. {text}"
             digest = embeddings.text_hash(full)
             texts[digest] = full
             db.add(KnowledgeChunk(document_key=d["key"], ordinal=ordinal, heading=heading, text=text,
                                   text_sha256=digest))
             chunk_count += 1
     for description in db.scalars(select(Incident.description).where(Incident.status.in_(("resolved", "closed")))):
-        text = clean_text(description)
+        text = redaction.clean(clean_text(description))
         texts[embeddings.text_hash(text)] = text
+
+    # Vectors of text that is no longer indexed (including anything since redacted) are removed.
+    stale = sorted(set(db.scalars(select(TextEmbedding.text_sha256))) - set(texts))
+    for start in range(0, len(stale), 500):
+        db.execute(delete(TextEmbedding).where(TextEmbedding.text_sha256.in_(stale[start : start + 500])))
 
     version = embeddings.model_version(settings, transport)
     dimension, error = None, None

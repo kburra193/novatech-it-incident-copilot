@@ -11,7 +11,7 @@ import numpy as np
 from sqlalchemy import and_, false, or_, select, true
 from sqlalchemy.orm import Session
 
-from app import permissions, queries
+from app import permissions, queries, redaction
 from app.authz import Principal
 from app.knowledge.embeddings import text_hash
 from app.ml.data import clean_text
@@ -84,7 +84,7 @@ class SqlRepository:
         )
         return [
             Candidate(
-                id=d.key, text=f"{d.title}. {c.heading}. {c.text}", vector_key=c.text_sha256,
+                id=d.key, text=f"{redaction.clean(d.title)}. {c.heading}. {c.text}", vector_key=c.text_sha256,
                 item={"kind": "document", "id": d.key, "title": d.title, "snippet": f"{c.heading}: {c.text}",
                       "metadata": document_metadata(d)},
             )
@@ -107,15 +107,16 @@ class SqlRepository:
         )
         groups: dict[str, Candidate] = {}
         for incident, service, team, category in rows:
-            text = clean_text(incident.description)
+            text = redaction.clean(clean_text(incident.description))
             if text in groups:
                 groups[text].item["metadata"]["similar_resolved"] += 1
                 continue
             groups[text] = Candidate(
                 id=incident.number, text=text, vector_key=text_hash(text),
                 item={
-                    "kind": "incident", "id": incident.number, "title": incident.title,
-                    "snippet": f"Root cause: {str(incident.root_cause).rstrip('.')}. Resolution: {incident.resolution_notes}",
+                    "kind": "incident", "id": incident.number, "title": redaction.clean(incident.title),
+                    "snippet": redaction.clean(
+                        f"Root cause: {str(incident.root_cause).rstrip('.')}. Resolution: {incident.resolution_notes}"),
                     "metadata": {"service": service, "team": team, "category": category,
                                  "priority": incident.priority, "resolved_at": incident.resolved_at,
                                  "similar_resolved": 1},

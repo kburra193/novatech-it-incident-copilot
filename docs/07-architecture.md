@@ -4,7 +4,7 @@
 
 ## Implemented so far
 
-Phases 1 to 2C. No agents, generated answers, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration, classification history and the search index build.
+Phases 1 to 3. No agents, LangGraph, MCP or business write paths exist yet. Incident data is read-only; the only writes are sessions, audit records, user administration, classification and copilot history, and the search index build.
 
 ```mermaid
 flowchart LR
@@ -128,7 +128,52 @@ flowchart LR
 | Untrusted text | Stored and displayed as plain text. No model reads retrieved content, and nothing in it is executed |
 | Caching | No result cache |
 
-Restricted documents are stored unencrypted in the local database and repository, like all other data here. There is no redaction or sensitive-data validation; both are required before any generated answer is introduced (Phase 3). Request logs mask incident numbers and document keys, and retrieval events carry internal document IDs only. Audit records keep them, and are never exported.
+Restricted documents are stored unencrypted in the local database and repository, like all other data here. Sensitive-data redaction was added in Phase 3 (below); it does not encrypt or remove source records. Request logs mask incident numbers and document keys, and retrieval events carry internal document IDs only. Audit records keep them, and are never exported.
+
+### Sensitive-data protection
+
+One service (`app.redaction`) detects private keys, credential-bearing connection strings, access tokens, API keys, passwords, email addresses and phone numbers by pattern.
+
+| Boundary | Behaviour |
+|---|---|
+| Indexing and embedding | Document and incident text is redacted before chunking; vectors of text no longer indexed are deleted. Source documents and incidents are kept unchanged |
+| User questions and classification text | A private key is refused; other matches are replaced before retrieval or any model |
+| Prompt construction | Evidence is redacted again |
+| Generated answers | Redacted before display and before storage |
+| Logs and telemetry | Every free-text value is redacted by the log formatter |
+| Copilot history | Stores the redacted question and answer only |
+
+An authorized user reading a source document or incident sees the original. **This is heuristic detection, not data-loss prevention:** secrets without a recognisable shape, names, addresses, encoded or split values and unusual formats are missed, and ordinary text can occasionally be redacted by mistake.
+
+### AI Copilot
+
+```mermaid
+flowchart TB
+    Q["Question and optional visible incident"] --> RD["Redact or refuse"]
+    RD --> VG{"Specific enough?"}
+    VG -- No --> CL["Ask for detail"]
+    VG -- Yes --> RT["Permission-filtered hybrid retrieval"]
+    RT --> GATE["Access and current-version check, relevance threshold, bounded context"]
+    GATE -- "Nothing relevant" --> AB["Abstain"]
+    GATE --> LLM["Qwen 2.5 1.5B, fixed JSON schema"]
+    LLM --> VAL["Citation check, redaction, safety screen"]
+    VAL --> OUT["Answer for a person"]
+    OUT --> H[("Redacted history and content-free telemetry")]
+```
+
+| Item | Implementation |
+|---|---|
+| Modes | Evidence only (default, no model); answer from sources; direct answer (no retrieval, for comparison) |
+| Evidence | At most 3 current documents and 2 resolved incidents, 900 words. Documents need similarity of at least 0.35 and incidents 0.55, or clear word overlap when embeddings are unavailable |
+| Runbooks and history | Labelled differently; the prompt states that a past incident is not proof of cause |
+| Citations | The schema only allows labels of supplied evidence; statements without one are removed. Word overlap below half is marked weak. Neither proves support |
+| Untrusted content | Quoted as data, block markers stripped, sentences addressed to a model removed by pattern, no tools |
+| Actions | None. There is no tool or write path |
+| Safety screen | Word patterns over every generated field, after generation and again when older history is reopened. A match on a restart, command, configuration or access change, credential handling, redaction placeholder or source prohibition withholds the whole answer: later steps may depend on the removed one. Authorized sources stay visible |
+| What is checked | That citations point to supplied sources. **Not** that a source supports the statement; the response says `factual_support: not_verified` |
+| Limits | One model request at a time, 4,096-token context, 900 output tokens, 180 s timeout, no retry |
+| Conversation | Each question is answered on its own; earlier turns are not sent to the model |
+| Access | `copilot.use`: incident managers and IT engineers. History is private, and an entry is withheld if any of its sources is no longer visible |
 
 ### Not provided
 

@@ -14,7 +14,7 @@ MIN_WORDS = 3
 logger = logging.getLogger("novatech")
 
 # One local model call at a time: the workstation cannot hold more.
-_llm_slot = threading.BoundedSemaphore(1)
+llm_slot = threading.BoundedSemaphore(1)
 
 
 def recommend_team(text: str, category: str | None) -> tuple[str | None, str]:
@@ -65,12 +65,12 @@ def run(approach: str, text: str, *, settings, bundle=None, transport=None, llm_
             found = model.classify(bundle, text)
             result.update({k: found[k] for k in ("category", "probability", "probabilities", "rationale")})
         else:
-            if not _llm_slot.acquire(blocking=False):
+            if not llm_slot.acquire(blocking=False):
                 raise llm.LlmError("busy", "The local model is handling another request. Try again shortly.")
             try:
                 found = llm.classify(settings, text, transport)
             finally:
-                _llm_slot.release()
+                llm_slot.release()
             result.update(category=found["category"], rationale=found["rationale"],
                           usage=found["usage"] or None, attempts=found["attempts"])
         result["outcome"] = "classified" if result["category"] else "abstained"

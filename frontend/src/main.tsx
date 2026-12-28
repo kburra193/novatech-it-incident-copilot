@@ -12,6 +12,7 @@ import { Empty } from './components'
 import { AccessDenied, Profile } from './pages/Account'
 import { Audit, Users } from './pages/Admin'
 import Classification from './pages/Classification'
+import Copilot from './pages/Copilot'
 import Dashboard from './pages/Dashboard'
 import IncidentDetail from './pages/IncidentDetail'
 import Incidents from './pages/Incidents'
@@ -27,6 +28,7 @@ const NAV = [
   ['/', 'Executive dashboard', 'dashboard.read'],
   ['/incidents', 'Incident explorer', 'incidents.read'],
   ['/classification', 'Classification', 'classification.use'],
+  ['/copilot', 'AI Copilot', 'copilot.use'],
   ['/knowledge', 'Knowledge base', 'knowledge.read'],
   ['/services', 'Service catalog', 'services.read'],
   ['/sla', 'SLA dashboard', 'sla.read'],
@@ -74,6 +76,7 @@ function Layout() {
           <Route path="/classification" element={<Guard permission="classification.use"><Classification /></Guard>} />
           <Route path="/knowledge" element={<Guard permission="knowledge.read"><Knowledge /></Guard>} />
           <Route path="/knowledge/documents/:key" element={<Guard permission="knowledge.read"><KnowledgeDocument /></Guard>} />
+          <Route path="/copilot" element={<Guard permission="copilot.use"><Copilot /></Guard>} />
           <Route path="/services" element={<Guard permission="services.read"><Services meta={meta.data} /></Guard>} />
           <Route path="/sla" element={<Guard permission="sla.read"><Sla /></Guard>} />
           <Route path="/teams" element={<Guard permission="teams.read"><Teams /></Guard>} />

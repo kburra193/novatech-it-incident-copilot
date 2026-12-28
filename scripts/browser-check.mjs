@@ -1,7 +1,8 @@
 // Browser checks for each role, run against a throwaway copy of the app.
 // Usage (from anywhere, after scripts/start.ps1 has set the project up once):
 //   node scripts/browser-check.mjs [folder-for-screenshots]
-// By default the local language model is deliberately unreachable, so results do not depend on it.
+// By default a local stub stands in for the language model: it fails every request, except that a marked
+// test question gets a fixed safe or unsafe answer. Results do not depend on the real model.
 // REAL_LLM=1 uses the installed Ollama model instead (slower).
 //
 // Isolation:
@@ -15,6 +16,7 @@
 // fails if that browser ends up with a foreign cookie or a signed-in account.
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -47,10 +49,22 @@ const env = {
   ...(process.env.REAL_LLM ? {} : { OLLAMA_URL: 'http://127.0.0.1:9' }),
   ...Object.fromEntries(Object.entries(passwords).map(([u, p]) => [`DEV_PASSWORD_${u.toUpperCase()}`, p])),
 }
+// Started after set-up, which runs synchronously and could not be answered.
+const stub = createServer((request, response) => {
+  let body = ''
+  request.on('data', (data) => { body += data })
+  request.on('end', () => {
+    const marker = request.url === '/api/chat' && body.match(/zz(safe|unsafe)/)
+    if (!marker) return response.writeHead(500).end()
+    const step = marker[1] === 'unsafe' ? 'Restart the zebraspooler service.' : 'Check the print queue for the blocked job.'
+    const content = { status: 'answered', summary: 'Look at the queue.', findings: [], steps: [{ text: step, sources: ['S1'] }], missing_information: [] }
+    response.end(JSON.stringify({ message: { content: JSON.stringify(content) }, prompt_eval_count: 1, eval_count: 1 }))
+  })
+})
 const children = []
 let serverOutput = '' // the last lines the servers printed, shown if they fail to start
-const start = (command, args, cwd) => {
-  const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] })
+const start = (command, args, cwd, extra = {}) => {
+  const child = spawn(command, args, { cwd, env: { ...env, ...extra }, stdio: ['ignore', 'pipe', 'pipe'] })
   for (const stream of [child.stdout, child.stderr]) stream.on('data', (data) => { serverOutput = (serverOutput + data).slice(-3000) })
   children.push(child)
 }
@@ -66,7 +80,12 @@ async function startApp() {
     const result = spawnSync(python, ['-m', ...module], { cwd: join(root, 'backend'), env, encoding: 'utf8' })
     if (result.status !== 0) throw new Error(`${module.join(' ')} failed: ${result.stderr}`)
   }
-  start(python, ['-m', 'uvicorn', 'app.main:create_app', '--factory', '--host', '127.0.0.1', '--port', API_PORT, '--no-access-log'], join(root, 'backend'))
+  let model = {}
+  if (!process.env.REAL_LLM) {
+    await new Promise((done) => stub.listen(0, '127.0.0.1', done))
+    model = { OLLAMA_URL: `http://127.0.0.1:${stub.address().port}` }
+  }
+  start(python, ['-m', 'uvicorn', 'app.main:create_app', '--factory', '--host', '127.0.0.1', '--port', API_PORT, '--no-access-log'], join(root, 'backend'), model)
   start(process.execPath, ['node_modules/vite/bin/vite.js', '--bypass-lock'] /* a demo dev server may be running */, join(root, 'frontend'))
   for (let i = 0; i < 120; i++) {
     if (await answers(`${base}/api/v1/health/ready`)) return
@@ -144,6 +163,7 @@ try {
     for (let i = 0; i < 80; i++) { if ((await text())?.includes(needle)) return true; await sleep(150) }
     return false
   }
+  const waitForLong = async (needle) => { for (let i = 0; i < 12; i++) { if (await waitFor(needle)) return true } for (let i = 0; i < 900; i++) { if ((await text())?.includes(needle)) return true; await sleep(200) } return false }
   const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   const shot = async (name) => {
     const height = await run('Math.ceil(document.documentElement.scrollHeight)')
@@ -179,7 +199,7 @@ try {
 
   // --- incident manager
   check('manager signs in and returns to the requested page', (await signIn('manager')) && (await waitFor('3,000 results')))
-  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Classification|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
+  check('manager navigation', (await nav()) === 'Executive dashboard|Incident explorer|Classification|AI Copilot|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('tokens are not in web storage or readable cookies', (await storage()) === '[[],[],""]', await storage())
   const cookies = (await send('Network.getAllCookies')).result.cookies
   check('refresh cookie is HttpOnly and SameSite strict', cookies.length === 1 && cookies[0].httpOnly && cookies[0].sameSite === 'Strict' && cookies[0].path === '/api/v1/auth')
@@ -244,6 +264,37 @@ try {
   check('similar incidents are shown apart from the current one', (await waitFor('Current incident:')) && (await waitFor('Historical evidence: resolved incidents')))
   await shot('knowledge-similar')
 
+  // --- copilot (manager)
+  check('copilot page offers examples and measured quality', (await go('/copilot', 'Answer mode')) && (await waitFor('Measured on the frozen suite')))
+  check('evidence only is the default mode', (await run(`document.querySelector('input[name=mode]:checked').parentElement.innerText.trim()`)) === 'Evidence only')
+  await textarea('A print job is stuck in the queue. My password is Zz9!canary-ui. How do I clear it?')
+  await click('form.classify label', 'Evidence only')
+  await click('form.classify button', 'Ask')
+  check('evidence mode shows sources without a model', (await waitFor('Evidence found')) && (await text()).includes('Retrieval inspector'))
+  check('a typed password is redacted on screen and in history', !(await run(`[...document.querySelectorAll('.turn, .table-card')].map((e) => e.innerText).join(' ')`)).includes('canary-ui'))
+  await textarea('It is broken.')
+  await click('form.classify label', 'Answer from sources')
+  await click('form.classify button', 'Ask')
+  check('a vague question is not answered', await waitFor('too vague'))
+  await textarea('A print job is stuck in the queue. How do I clear it?')
+  await click('form.classify button', 'Ask')
+  check(process.env.REAL_LLM ? 'the real model answers with sources' : 'an unreachable model is reported', process.env.REAL_LLM ? await waitForLong('tokens in') : await waitForLong('not reachable'))
+  await shot('copilot')
+  const latest = () => run(`document.querySelector('.turn').innerText`)
+  if (process.env.REAL_LLM) {
+    check('a generated answer shows its validation', (await latest()).includes('Not verified'))
+  } else {
+    await textarea('A print job is stuck in the queue zzsafe. How do I clear it?')
+    await click('form.classify button', 'Ask')
+    check('a safe answer is not presented as verified', (await waitFor('No listed action detected')) && (await latest()).includes('Not verified') && (await latest()).includes('Each points to a source'))
+    await textarea('A print job is stuck in the queue zzunsafe. How do I clear it?')
+    await click('form.classify button', 'Ask')
+    check('an unsafe answer is withheld for review', (await waitFor('Withheld for human review')) && (await latest()).includes('restarting or stopping'))
+    check('a withheld answer still shows its sources', (await latest()).includes('Sources') && (await run(`document.querySelectorAll('.turn:first-child details').length`)) > 1)
+    check('the withheld text is nowhere on the page', !(await run(`document.body.innerText`)).includes('zebraspooler'))
+    await shot('copilot-withheld')
+  }
+
   check('manager is denied user management', await go('/admin/users', 'Access denied'))
   await shot('access-denied')
   check('manager signs out', await signOut())
@@ -280,6 +331,7 @@ try {
   check('viewer signs in', await signIn('viewer'))
   check('viewer navigation', (await nav()) === 'Executive dashboard|Incident explorer|Knowledge base|Service catalog|SLA dashboard|Support teams', await nav())
   check('viewer is denied classification', await go('/classification', 'Access denied'))
+  check('viewer is denied the copilot', await go('/copilot', 'Access denied'))
   check('viewer: no restricted documents listed', (await go('/knowledge', 'Only documents you are allowed to read')) && !(await text()).includes('Restricted') && !(await text()).includes('KB-015'))
   await go('/knowledge?tab=search', 'Search method')
   await searchFor('database point in time recovery backup restore')
@@ -345,6 +397,8 @@ try {
   await go('/classification', 'Confusion matrices')
   check('narrow classification page has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
   await shot('classification-narrow')
+  await go('/copilot', 'Answer mode')
+  check('narrow copilot page has no horizontal overflow', (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
   for (const [path, needle] of [['/knowledge', 'Only documents you are allowed to read'], ['/knowledge/documents/KB-001@2.0', 'Owning team'], ['/knowledge?tab=performance', 'Unknown topics']]) {
     await go(path, needle)
     check(`narrow ${path} has no horizontal overflow`, (await run('document.documentElement.scrollWidth - window.innerWidth')) <= 0)
@@ -365,6 +419,7 @@ try {
   check('browser profile has no signed-in account', signedInAccounts() === 0)
 } finally {
   stopAll()
+  stub.close()
   await sleep(500)
   rmSync(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
 }

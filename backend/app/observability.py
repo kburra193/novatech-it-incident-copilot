@@ -8,7 +8,7 @@ import uuid
 from contextvars import ContextVar
 from datetime import UTC, datetime
 
-from app import __version__
+from app import __version__, redaction
 
 CONTRACT_VERSION = "1.0.0"
 SERVICE_NAME = "novatech-operations-api"
@@ -30,6 +30,20 @@ def clean_id(value: str | None) -> str | None:
 def safe_path(path: str) -> str:
     """Logs may leave the machine, so incident numbers and document keys are masked."""
     return _RECORD_ID.sub(lambda m: "{incident}" if m.group(1) else "{document}", path)
+
+
+_STRUCTURAL = re.compile(r"(^timestamp$|\.id$|_hash$|version$|_ids$)")
+
+
+def scrub(value):
+    """Every free-text value is redacted before it is written."""
+    if isinstance(value, str):
+        return redaction.clean(value)
+    if isinstance(value, dict):
+        return {k: v if _STRUCTURAL.search(str(k)) else scrub(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [scrub(v) for v in value]
+    return value
 
 
 def new_id() -> str:
@@ -57,7 +71,7 @@ class JsonFormatter(logging.Formatter):
         if record.exc_info:
             entry["error.type"] = record.exc_info[0].__name__
             entry["error.stack"] = self.formatException(record.exc_info)
-        return json.dumps(entry)
+        return json.dumps(scrub(entry))
 
 
 def configure_logging(level: str, environment: str) -> logging.Logger:

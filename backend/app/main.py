@@ -15,6 +15,7 @@ from app.admin_api import router as admin_router
 from app.api import router
 from app.auth_api import router as auth_router
 from app.classification_api import router as classification_router
+from app.copilot_api import router as copilot_router
 from app.config import REPO_ROOT, Settings, get_settings
 from app.db import make_engine
 from app.knowledge_api import router as knowledge_router
@@ -106,4 +107,5 @@ def create_app(database_url: str | None = None, settings: Settings | None = None
     app.include_router(admin_router)
     app.include_router(classification_router)
     app.include_router(knowledge_router)
+    app.include_router(copilot_router)
     return app

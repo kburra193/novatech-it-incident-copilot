@@ -79,6 +79,26 @@ One log event per retrieval method and search, named `retrieval.search`. There i
 
 Query text and retrieved content are neither logged nor stored. Request logs replace incident numbers and document keys in `url.path` with `{incident}` and `{document}`. Sensitive incident or document identifiers must not be exposed through AgentOps telemetry (approved Phase 2C decision). Withholding IDs narrows the trace contract's `result_ids`; a platform must not assume the list is complete.
 
+## Added in Phase 3
+
+One log event per copilot question, named `copilot.run`. There is still no export, trace or span.
+
+| Field | Note |
+|---|---|
+| `novatech.run.id`, `novatech.workflow.name`, `.version` | Run is one question |
+| `novatech.copilot.mode` | `rag`, `direct` or `evidence` |
+| `novatech.retrieval.method`, `.index_version`, `.duration_ms` | Not set for direct answers |
+| `gen_ai.operation.name`, `.provider.name`, `.request.model`, `novatech.prompt.id`, `.version`, `novatech.generation.duration_ms` | Only when a model was called |
+| `gen_ai.usage.input_tokens`, `.output_tokens` | Only when Ollama reports them |
+| `novatech.citation.count` | Count only; no source identifiers |
+| `novatech.validation.outcome`, `novatech.abstention.reason`, `novatech.redaction.count` | Codes and counts |
+| `event.outcome`, `error.type`, `duration_ms` | Response status and failure code |
+| `novatech.user.id_hash`, `novatech.user.role`, request and correlation IDs | As before |
+
+Prompts, questions, responses, evidence text, credentials and source identifiers are never in the event. The log formatter also redacts every free-text value.
+
+The safety screen adds `novatech.safety.outcome` (`withheld`, `no_listed_action`, `not_run`) and `novatech.safety.categories` (category codes only, never the withheld text).
+
 ## Trace model
 
 ```mermaid

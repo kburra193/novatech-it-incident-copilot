@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, or_, select
 
-from app import audit, permissions, queries, security
+from app import audit, permissions, queries, redaction, security
 from app import observability as obs
 from app.authz import Db, Principal, require
 from app.generator import DEFAULT_SEED
@@ -136,6 +136,10 @@ def predict(body: Request_, request: Request, principal: Classifier, db: Db) -> 
         impact, urgency = incident.impact, incident.urgency
     else:
         text = body.text.strip()
+    # No model, local or otherwise, receives a detected credential or personal detail.
+    if redaction.must_reject(text):
+        raise HTTPException(422, detail="The ticket contains a private key. Remove it and try again.")
+    text = redaction.clean(text)
 
     approaches = [a for a in engine.APPROACHES if a in body.approaches]
     bundle = _bundle(request)

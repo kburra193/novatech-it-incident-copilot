@@ -393,3 +393,19 @@ class KnowledgeIndex(Base):
     documents: Mapped[int]
     chunks: Mapped[int]
     built_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class CopilotRun(Base):
+    """A copilot answer, for the asker's history. The question and answer are stored redacted."""
+
+    __tablename__ = "copilot_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    incident_number: Mapped[str | None] = mapped_column(String(16))
+    mode: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(30))
+    question: Mapped[str] = mapped_column(Text)
+    response: Mapped[str] = mapped_column(Text)
+    request_id: Mapped[str | None] = mapped_column(String(128))
+    correlation_id: Mapped[str | None] = mapped_column(String(128))

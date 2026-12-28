@@ -2,7 +2,7 @@
 
 > Always say early: **"This is a portfolio project with a fictional client and synthetic data."**
 
-STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built: a design, an operations platform on synthetic data, access control, ticket classification compared three ways, and permission-aware retrieval. There are no generated answers, agents or approval workflow. Describe the rest as design.
+STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built: a design, an operations platform on synthetic data, access control, ticket classification compared three ways, and permission-aware retrieval. Phase 3 adds a RAG copilot. There are no agents or approval workflow. Describe the rest as design.
 
 ## Core story (current)
 
@@ -80,6 +80,22 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built
 | What about prompt injection? | Nothing reads retrieved text except a person today. It becomes a live risk when answers are generated |
 | What did you find in your own work? | Semantic latency was about 900 ms because the HTTP client reloaded TLS certificates on every call; sharing them brought p50 to 68 ms |
 
+## RAG copilot story (Phase 3)
+
+**Situation.** "Engineers wanted answers, not just documents, on a CPU-only laptop with a 1.5B model, without leaking secrets or restricted content."
+
+**Task.** "Add generation only after redaction, ground it in permitted current sources, and measure it against the same model without sources."
+
+**Action.** "I redacted at every boundary, reused permission-filtered retrieval, limited citations to supplied labels through the output schema, abstained without calling the model when evidence was weak, froze 30 cases before writing prompts, and read all 60 answers."
+
+**Result.** "Grounded answers were correct in 10 of 30 against 2 of 30 direct, with no canary or unauthorized leak observed. But 13 were wrong, 25 of 68 claims were unsupported and 3 cases recommended something unsafe, including a restart the cited runbook forbids. I would not ship it: a citation is not proof."
+
+| Question | Key points |
+|---|---|
+| Why keep a failing result? | It decides the next step: a larger model, a support check per claim, or evidence-only mode |
+| What did you get wrong? | The direct baseline prompt never said when to answer, so it refused everything. I kept that run, fixed only that prompt and reran both |
+| How do you stop unsafe advice? | Not by prompting alone. No tools or write path. A word-pattern screen withholds risky answers for a human, at the cost of blocking many valid ones, and it is not a proof of safety. Evidence only is the default |
+
 ## Result template (fill in only with measured values)
 
 "On `[n]` held-out synthetic cases, P1/P2 recall was `[x of y]`, runbook Recall@5 `[x]`, groundedness `[x]`, with `[0]` unapproved actions across `[n]` adversarial cases. Compared with a single-prompt baseline, the agent workflow `[improved or did not improve]` `[metric]` by `[x]` at `[x]` s extra latency."
@@ -99,14 +115,14 @@ STAR = **S**ituation, **T**ask, **A**ction, **R**esult. Phases 0 to 2C are built
 
 ## Sixty-second version
 
-"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console with role-based access, a measured classification comparison and permission-aware retrieval. Generated answers and agents are not built yet."
+"I designed an incident resolution copilot for a fictional technology company. It triages incidents, finds similar tickets and runbooks, analyzes logs and recommends a cited fix. The key design choice is that the model can only propose: a person approves the exact payload and deterministic code executes it. I defined how I would prove it works, including zero-tolerance safety gates and a comparison against a simpler baseline. Today it has the design, an operations console with role-based access, a measured classification comparison and permission-aware retrieval. A RAG copilot is built and measured, and is not good enough to trust unchecked. Agents are not built."
 
 ## Do not claim
 
 - That NovaTech is a real client, or that real users or data were involved.
 - That the access control is production-grade or independently tested.
 - That any classifier is production-ready or that the rules score is a blind result.
-- That this is RAG: nothing is generated. Or that retrieval scores reflect real runbooks.
+- That retrieval scores reflect real runbooks, or that the copilot's answers are reliable.
 - Time or cost savings. No savings figure exists; see [02](02-business-problem.md#value-measurement).
 - Real ServiceNow, Jira, GitHub, Slack or SharePoint integration while adapters are simulated.
 - Any metric that has not been run.

@@ -7,7 +7,7 @@ from pathlib import Path
 from app.config import REPO_ROOT
 
 DOCUMENTS_DIR = REPO_ROOT / "data" / "knowledge"
-CHUNKER_VERSION = "1"
+CHUNKER_VERSION = "2"  # 2: chunks are redacted
 # all-minilm is configured for 256 tokens. 90 words plus title and heading stays well inside.
 MAX_WORDS = 90
 FIELDS = ("id", "version", "title", "category", "service", "team", "access", "status", "effective",

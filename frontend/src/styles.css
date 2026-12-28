@@ -247,3 +247,20 @@ dd { margin: 0 0 8px; }
 .result-title { font-weight: 600; }
 .result-meta, .score { color: var(--muted); font-size: 0.82rem; }
 @media (max-width: 900px) { .document { grid-template-columns: minmax(0, 1fr); } }
+
+/* AI Copilot */
+.examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.examples button { font-size: 0.82rem; text-align: left; }
+.turn { margin-top: 18px; }
+.asked { font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
+.answer { overflow-wrap: anywhere; }
+.answer h3 { margin: 14px 0 4px; }
+.answer p, .answer li { max-width: 80ch; }
+.answer ul, .answer ol { margin: 4px 0; padding-left: 20px; }
+.answer details { border-top: 1px solid var(--line); padding: 8px 0; }
+.answer summary { cursor: pointer; }
+.status-answered, .status-evidence_only { border-color: var(--good); color: var(--good); }
+.status-failed { border-color: var(--bad); color: var(--bad); }
+.checks { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 0.8rem; margin: 0.6rem 0; font-size: 0.9rem; }
+.checks dt { font-weight: 600; }
+.checks dd { margin: 0; }

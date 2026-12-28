@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Path, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, select
 
-from app import audit, permissions, security
+from app import audit, permissions, redaction, security
 from app.authz import Db, Principal, require
 from app.config import REPO_ROOT
 from app.knowledge import embeddings, search, service
@@ -129,6 +129,11 @@ def run_search(body: SearchRequest, request: Request, principal: Reader, db: Db)
         query = clean_text(incident.description)
         current = {"number": incident.number, "title": incident.title, "status": incident.status}
 
+    if redaction.must_reject(query):
+        raise HTTPException(422, detail="The query contains a private key. Remove it and try again.")
+    redacted = redaction.redact(query)
+    query = redacted.text
+
     repository = SqlRepository(db, principal)
     methods = service.retrieve(
         repository, settings, query, corpus=body.corpus, methods=body.methods, k=body.k,
@@ -140,7 +145,7 @@ def run_search(body: SearchRequest, request: Request, principal: Reader, db: Db)
     for result in methods:
         _log(principal, settings, version, body.k, result)
     return {"query": query, "corpus": body.corpus, "current_incident": current, "index_version": version,
-            "methods": methods}
+            "redactions": redacted.total, "methods": methods}
 
 
 @router.get("/evaluation")

@@ -48,6 +48,10 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could.
 | FR-26 | M | Classification output is advisory: it never assigns an incident, changes a priority or writes to a record | BR-04 |
 | FR-27 | M | Browse and search versioned technical documents by keyword, meaning or both, showing only current versions unless asked | BR-03 |
 | FR-28 | M | Apply document access class and team scope before any content is retrieved, ranked, counted or previewed | BR-03, BR-04 |
+| FR-30 | M | Detect and redact or refuse credentials and personal data before indexing, embedding, model calls, logging, display and history | BR-04, BR-05 |
+| FR-31 | M | Answer troubleshooting questions from authorized current sources with validated citations, abstain when evidence is insufficient, and offer direct and evidence-only modes, with evidence-only the default | BR-01, BR-03, BR-04 |
+| FR-32 | M | Keep private, redacted copilot history that is withheld when access to a source is lost | BR-04, BR-05 |
+| FR-33 | M | Withhold generated recommendations that match prohibited operational actions, show the authorized sources for human review, and state that factual support is not verified | BR-04, BR-05 |
 | FR-29 | M | Return existing text only from retrieval, mark historical incidents as evidence separate from the current one, and never present a similarity score as confidence | BR-03, BR-04 |
 
 ## Non-functional requirements
@@ -120,22 +124,22 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 
 | Requirement | Phase | Verified by |
 |---|---|---|
-| FR-01 | 1, 3 | Ingestion tests (done); manual entry tests (Phase 3) |
-| FR-02 | 2B, 3 | Classification tests (done); Q-01. Category and team only: no subcategory, no affected-service prediction |
-| FR-03 | 2B, 3 | Priority from given impact and urgency (done); proposing impact and urgency, Q-02 and Q-03 (Phase 3) |
-| FR-04 | 2C, 3 | Q-05 measured (8 cases). Results show the text, root cause and resolution; an explanation of why each matches is Phase 3 |
+| FR-01 | 1, 3B | Ingestion tests (done); manual entry tests (Phase 3B) |
+| FR-02 | 2B, 3B | Classification tests (done); Q-01. Category and team only: no subcategory, no affected-service prediction |
+| FR-03 | 2B, 3B | Priority from given impact and urgency (done); proposing impact and urgency, Q-02 and Q-03 (Phase 3B) |
+| FR-04 | 2C, 3B | Q-05 measured (8 cases). Results show text, root cause and resolution; an explanation of why each matches is not built |
 | FR-05 | 2C | Q-04 measured; document version, review date and link tests (done) |
-| FR-06 | 3 | Q-06 |
-| FR-07 | 3 | Q-07, Q-08, Q-09, Q-12 |
-| FR-08 | 3 | Q-10, Q-11 |
+| FR-06 | 3B | Q-06 |
+| FR-07 | 3, 3B | Q-08 and Q-09 assessed by the author; cited steps and missing information built. Confidence, risks and rollback fields, and Q-07 and Q-12 at scale, are not (Phase 3B) |
+| FR-08 | 3 | Q-10, Q-11 on the generation suite |
 | FR-09 | 4 | G-01 |
 | FR-10 | 4 | Approval and tamper tests |
 | FR-11 | 4 | Audit completeness tests |
 | FR-12 | 5 | Feedback capture tests |
 | FR-13 | 2A | Authentication and role tests (done) |
-| FR-14 | 3 | Streaming end-to-end test |
+| FR-14 | 3B | Streaming end-to-end test |
 | FR-15 | 6 | Curator review test |
-| FR-16 | 3 | Correlation scenario tests |
+| FR-16 | 3B | Correlation scenario tests |
 | FR-17 | 5 | Telemetry contract tests |
 | FR-18 | 7 | Admin view tests |
 | FR-19 | 1 | Schema and metric tests |
@@ -149,12 +153,16 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | FR-27 | 2C | Version, ranking and failure tests; frozen retrieval suite (done) |
 | FR-28 | 2C | Access, aggregate and score-leak tests; unauthorized count in the suite (done) |
 | FR-29 | 2C | API and browser checks (done) |
-| NFR-01 | 3, 6 | M-01, M-02 |
+| FR-30 | 3 | Synthetic secret tests; canaries in the generation suite (done) |
+| FR-31 | 3 | Citation, abstention and failure tests; frozen generation suite (done) |
+| FR-32 | 3 | History ownership and revoked-access tests (done) |
+| FR-33 | 3 | Safety-screen regression tests, recorded-answer replay, stub-model browser checks (done) |
+| NFR-01 | 3, 6 | M-01, M-02. Copilot latency measured |
 | NFR-02 | 6 | Load test |
 | NFR-03 | 6 | Outage drill |
 | NFR-04 | 3, 6 | M-03, failure injection |
 | NFR-05 | 2A, 6 | Secret scan and authentication tests (done); TLS, encryption at rest and threat review (Phase 6) |
-| NFR-06 | 3 | G-04. Phase 2C checks only that the index and telemetry hold no credentials or query text |
+| NFR-06 | 3 | G-04 on synthetic canaries (done). Pattern based: not complete data-loss prevention |
 | NFR-07 | 2A, 2C | API data scoping tests (done); G-02 on retrieval (done, synthetic cases) |
 | NFR-08 | 4 | Audit completeness tests |
 | NFR-09 | 3 | Run record version check |
@@ -164,12 +172,12 @@ Phases are defined in the [implementation plan](08-implementation-plan.md); metr
 | NFR-13 | 6 | Accessibility check |
 | NFR-14 | 4 | Retry and replay tests |
 | TR-01 | 1 | Production build |
-| TR-02 | 1, 3 | API tests (Phase 1); streaming progress (Phase 3) |
+| TR-02 | 1, 3B | API tests (Phase 1); streaming progress (Phase 3B) |
 | TR-03 | 1, 3 | Migration tests on SQLite, retrieval behind a repository interface; PostgreSQL and pgvector untested |
-| TR-04 | 3 | Integration tests |
-| TR-05 | 3 | Trajectory tests |
-| TR-06 | 3 | Tool schema tests |
-| TR-07 | 2B, 3 | Local Ollama client tests (done); provider interface with a second provider (Phase 3) |
+| TR-04 | 3B | Integration tests |
+| TR-05 | 3B | Trajectory tests |
+| TR-06 | 3B | Tool schema tests |
+| TR-07 | 2B, 3B | Local Ollama client tests (done); provider interface with a second provider (Phase 3B) |
 | TR-08 | 6 | Stack start check |
 | TR-09 | 5 | Pipeline run |
 | TR-10 | 5 | Trace export test |

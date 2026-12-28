@@ -216,11 +216,11 @@ def test_llm_failures_are_controlled(kwargs, code, attempts):
 
 
 def test_llm_runs_one_at_a_time():
-    assert engine._llm_slot.acquire(blocking=False)
+    assert engine.llm_slot.acquire(blocking=False)
     try:
         assert engine.run("llm", TICKET, settings=get_settings())["error"] == "busy"
     finally:
-        engine._llm_slot.release()
+        engine.llm_slot.release()
 
 
 def test_model_service_must_be_local():

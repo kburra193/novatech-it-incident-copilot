@@ -3,6 +3,7 @@
 import logging
 import time
 
+from app import redaction
 from app.knowledge import embeddings, search
 from app.knowledge.repository import SqlRepository
 
@@ -31,6 +32,7 @@ def _present(ranking, k: int, method: str, ranks: dict) -> list[dict]:
 def retrieve(repository: SqlRepository, settings, query: str, *, corpus: str, methods, k: int,
              include_superseded: bool = False, exclude_number: str | None = None, transport=None) -> list[dict]:
     """Never raises for a failed method: the failure is part of its result."""
+    query = redaction.clean(query)  # before ranking and before the embedding model
     started = time.perf_counter()
     candidates = (repository.document_candidates(include_superseded) if corpus == "documents"
                   else repository.incident_candidates(exclude_number))

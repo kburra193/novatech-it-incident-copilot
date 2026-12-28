@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     llm_retries: int = 1
     embed_model: str = "all-minilm"
     embed_timeout_seconds: float = 30
+    copilot_timeout_seconds: float = 180
 
     @field_validator("ollama_url")
     @classmethod
